@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Configuracion y evidencias locales (sin secretos en Git)
+.sitrac-local/
