@@ -6,14 +6,28 @@ $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $state=Join-Path $root '.sitrac-local'
 New-Item -ItemType Directory -Path $state -Force | Out-Null
-if (-not $env:JAVA_HOME -and (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe')) {
-  $env:JAVA_HOME='C:\Program Files\Java\jdk-21'
+# PowerShell 5.1 trata la salida de "java -version" (stderr) como un error
+# cuando ErrorActionPreference es Stop. Validar la version sin ejecutar java.
+# Dar prioridad al JDK 21 instalado incluso si JAVA_HOME apunta a JDK 25.
+$jdkCandidates = @('C:\Program Files\Java\jdk-21', $env:JAVA_HOME) |
+    Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+    Select-Object -Unique
+$jdk21 = $null
+foreach ($candidate in $jdkCandidates) {
+    $javaExe = Join-Path $candidate 'bin\java.exe'
+    $releaseFile = Join-Path $candidate 'release'
+    if ((Test-Path $javaExe) -and (Test-Path $releaseFile)) {
+        $versionLine = Get-Content $releaseFile | Where-Object { $_ -match '^JAVA_VERSION="21(\.|")' } | Select-Object -First 1
+        if ($versionLine) { $jdk21 = $candidate; break }
+    }
 }
-if (-not $env:JAVA_HOME) { throw 'Configure JAVA_HOME con su JDK 21.' }
-$java=Join-Path $env:JAVA_HOME 'bin\java.exe'
-if (-not (Test-Path $java)) { throw 'JDK 21 no encontrado.' }
-if ((& $java -version 2>&1 | Out-String) -notmatch 'version "21') {throw 'Se requiere Java 21.'}
-$env:Path=(Split-Path $java)+';'+$env:Path
+if (-not $jdk21) {
+    throw 'No se encontro JDK 21. Configure JAVA_HOME con la ruta de JDK 21 y verifique el archivo release.'
+}
+$env:JAVA_HOME = $jdk21
+$java = Join-Path $jdk21 'bin\java.exe'
+$env:Path = (Join-Path $jdk21 'bin') + ';' + $env:Path
+Write-Host "JDK 21 seleccionado: $env:JAVA_HOME"
 if (-not $env:MYSQL_USER) {throw 'Establezca MYSQL_USER en esta sesion.'}
 if ($null -eq $env:MYSQL_PASSWORD) {throw 'Establezca MYSQL_PASSWORD en esta sesion sin guardarla en Git.'}
 function PuertoActivo([int]$puerto) {
