@@ -1,6 +1,6 @@
-# SITRAC — Sistema Integral de Transporte de Carga
+# SITRAC 360 — Sistema Integral de Transporte de Carga
 
-SITRAC es una aplicación web para apoyar la gestión de servicios de transporte de carga pesada, desde el registro del pedido hasta la finalización del viaje. La solución reduce verificaciones repetitivas, controla la asignación de recursos, coordina el abastecimiento de combustible y automatiza comunicaciones al conductor y al cliente.
+SITRAC 360 es una evolución del sistema SITRAC original. Es una aplicación web para apoyar la gestión de servicios de transporte de carga pesada, desde el registro del pedido hasta la finalización del viaje. La solución reduce verificaciones repetitivas, controla la asignación de recursos, coordina el abastecimiento de combustible y automatiza comunicaciones al conductor y al cliente.
 
 ## Arquitectura
 
@@ -268,4 +268,41 @@ sitrac/
 └── Dockerfile
 ```
 
-**SITRAC — Sistema Integral de Transporte de Carga**
+**SITRAC 360 — Sistema Integral de Transporte de Carga**
+
+## SITRAC 360: ampliaciones y revisión final (diciembre 2026)
+
+El repositorio conserva los nombres internos originales `sitrac_*` para evitar romper la compatibilidad de bases y servicios. Los nombres de interfaz y documentación corresponden a **SITRAC 360**.
+
+### Avances verificados
+
+- 19 pruebas unitarias JUnit/Mockito: 10 de pedidos y 9 de programación.
+- Reglas de negocio reforzadas: fechas futuras, capacidad registrada, disponibilidad de recursos y transiciones válidas de pedidos.
+- GitHub Actions ejecuta `mvn -B verify`, compila Angular, valida Docker Compose y verifica sintaxis de scripts PowerShell.
+- Los resultados XML JUnit quedan disponibles como artefacto `evidencia-junit` del workflow.
+- Interfaz `/asistente` preparada para integrar IBM Watson; guía de orientación local independiente del servicio IBM.
+- CSV de ejemplo con 36 frases de intención en `docs/watson/` para agilizar la carga de acciones en IBM.
+- Manual, Release Plan y Plan de pruebas en `docs/`.
+
+### Ejecución en Windows sin Docker
+
+1. Usa Java **21** desde IntelliJ y PowerShell.
+2. Asegura MySQL en `localhost:3306` y, para operaciones extendidas, RabbitMQ en `localhost:5672`.
+3. Configura `MYSQL_USER` y `MYSQL_PASSWORD` en las variables de entorno de la terminal, sin subir secretos a Git.
+4. Abre una terminal en la raíz del proyecto y ejecuta:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\windows\Start-SITRAC360.ps1 -Perfil Base
+   ```
+5. Para el flujo operativo completo inicia `-Perfil Operaciones` o `-Perfil Completo`, según los microservicios necesarios.
+6. Desde `sitrac-frontend` ejecuta `npm ci` y `npm start`. Abre `http://localhost:4200`.
+7. Usa `scripts/windows/Test-SITRAC360.ps1` para revisar conectividad y `Stop-SITRAC360.ps1` para detener procesos creados por el script.
+
+**Requisito IBM:** El chat real solo funcionará cuando insertes los identificadores auténticos del Web Chat de IBM en `public/config/watson-assistant.json` y configures las acciones. La exportación JSON académica debe descargarse desde IBM; el archivo de configuración y el CSV no lo sustituyen.
+
+**Pruebas pendientes en el equipo de exposición:** ciclo integral con MySQL, RabbitMQ y respuestas reales de Watson. Un CI aprobado no certifica por sí mismo la integración completa.
+
+Consulta:
+- [Plan y trazabilidad de Sprints](docs/PLAN_SPRINTS_CIERRE.md)
+- [Plan de pruebas](docs/PLAN_PRUEBAS_CIERRE.md)
+- [Manual Windows sin Docker](docs/MANUAL_WINDOWS_SIN_DOCKER.md)
+- [Acciones de Watson](docs/WATSON_CATALOGO_ACCIONES.md)
