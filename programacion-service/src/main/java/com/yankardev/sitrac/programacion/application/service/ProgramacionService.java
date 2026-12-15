@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -36,6 +37,7 @@ public class ProgramacionService implements ProgramacionUseCase {
 
     @Override
     public Programacion crear(Programacion p) {
+        validarFechaProgramada(p);
         validarDisponibilidadLocal(p, null);
         validarIntegracion(p, true);
 
@@ -301,8 +303,23 @@ public class ProgramacionService implements ProgramacionUseCase {
         validarCompatibilidad(pedido.tipoCarga(), semirremolque.tipo());
     }
 
+    private void validarFechaProgramada(Programacion programacion) {
+        if (programacion == null || programacion.getFechaProgramada() == null) {
+            throw new ReglaNegocioException("La fecha programada es obligatoria");
+        }
+        if (programacion.getFechaProgramada().isBefore(LocalDateTime.now())) {
+            throw new ReglaNegocioException("No se puede programar un viaje en una fecha pasada");
+        }
+    }
+
     private void validarCapacidad(BigDecimal toneladas, BigDecimal capacidad, String recurso) {
-        if (toneladas != null && capacidad != null && capacidad.compareTo(toneladas) < 0) {
+        if (toneladas == null || toneladas.signum() <= 0) {
+            throw new ReglaNegocioException("El pedido debe indicar un tonelaje válido");
+        }
+        if (capacidad == null || capacidad.signum() <= 0) {
+            throw new ReglaNegocioException("La capacidad del " + recurso + " no está registrada");
+        }
+        if (capacidad.compareTo(toneladas) < 0) {
             throw new ReglaNegocioException(
                     "La capacidad del " + recurso + " es menor al tonelaje solicitado"
             );

@@ -29,6 +29,14 @@ jobs:
           chmod +x mvnw
           ./mvnw -B verify
 
+      - name: Publicar evidencia JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-junit
+          path: '**/target/surefire-reports/*.xml'
+          if-no-files-found: warn
+
       - name: Validate Docker Compose
         run: docker compose config -q
 
@@ -53,3 +61,25 @@ jobs:
 
       - name: Build Angular
         run: npm run build
+
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxis de scripts PowerShell
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem scripts/windows -Filter '*.ps1'
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName, [ref]$tokens, [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              throw "Errores de sintaxis PowerShell en $($file.Name): $errors"
+            }
+            Write-Host "OK $($file.Name)"
+          }
