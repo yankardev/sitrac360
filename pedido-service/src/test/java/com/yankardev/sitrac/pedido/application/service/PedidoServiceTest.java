@@ -108,4 +108,95 @@ class PedidoServiceTest {
 
         verify(repository, times(1)).guardar(any(Pedido.class));
     }
+
+    private Pedido pedidoConEstado(EstadoPedido estado) {
+        return Pedido.builder()
+                .id(1L)
+                .clienteId(1L)
+                .toneladas(new BigDecimal("20"))
+                .origen("Trujillo")
+                .destino("Lima")
+                .fechaSolicitud(LocalDate.now())
+                .estado(estado)
+                .build();
+    }
+
+    @Test
+    void debePermitirPasarDeRegistradoAProgramado() {
+        when(repository.buscarPorId(1L)).thenReturn(Optional.of(
+                pedidoConEstado(EstadoPedido.REGISTRADO)
+        ));
+        when(repository.guardar(any(Pedido.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        Pedido resultado = service.cambiarEstado(1L, EstadoPedido.PROGRAMADO);
+
+        assertEquals(EstadoPedido.PROGRAMADO, resultado.getEstado());
+        verify(repository).guardar(any(Pedido.class));
+    }
+
+    @Test
+    void debePermitirRegresarARegistradoCuandoSeCancelaProgramacion() {
+        when(repository.buscarPorId(1L)).thenReturn(Optional.of(
+                pedidoConEstado(EstadoPedido.PROGRAMADO)
+        ));
+        when(repository.guardar(any(Pedido.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        Pedido resultado = service.cambiarEstado(1L, EstadoPedido.REGISTRADO);
+
+        assertEquals(EstadoPedido.REGISTRADO, resultado.getEstado());
+        verify(repository).guardar(any(Pedido.class));
+    }
+
+    @Test
+    void debePermitirFinalizarPedidoEnViaje() {
+        when(repository.buscarPorId(1L)).thenReturn(Optional.of(
+                pedidoConEstado(EstadoPedido.EN_VIAJE)
+        ));
+        when(repository.guardar(any(Pedido.class)))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        Pedido resultado = service.cambiarEstado(1L, EstadoPedido.FINALIZADO);
+
+        assertEquals(EstadoPedido.FINALIZADO, resultado.getEstado());
+    }
+
+    @Test
+    void debeRechazarReactivarPedidoFinalizado() {
+        when(repository.buscarPorId(1L)).thenReturn(Optional.of(
+                pedidoConEstado(EstadoPedido.FINALIZADO)
+        ));
+
+        ReglaNegocioException error = assertThrows(
+                ReglaNegocioException.class,
+                () -> service.cambiarEstado(1L, EstadoPedido.PROGRAMADO)
+        );
+        assertTrue(error.getMessage().contains("Transicion no permitida"));
+        verify(repository, never()).guardar(any(Pedido.class));
+    }
+
+    @Test
+    void debeRechazarCambioDeEstadoNulo() {
+        when(repository.buscarPorId(1L)).thenReturn(Optional.of(
+                pedidoConEstado(EstadoPedido.REGISTRADO)
+        ));
+
+        assertThrows(ReglaNegocioException.class,
+                () -> service.cambiarEstado(1L, null));
+        verify(repository, never()).guardar(any(Pedido.class));
+    }
+
+    @Test
+    void debeImpedirEditarPedidoYaProgramado() {
+        when(repository.buscarPorId(1L)).thenReturn(Optional.of(
+                pedidoConEstado(EstadoPedido.PROGRAMADO)
+        ));
+
+        assertThrows(ReglaNegocioException.class,
+                () -> service.actualizar(1L, pedidoValido()));
+        verify(repository, never()).guardar(any(Pedido.class));
+        verifyNoInteractions(clienteConsulta);
+    }
+
 }

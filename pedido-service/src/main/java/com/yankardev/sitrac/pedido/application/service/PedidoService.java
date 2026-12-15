@@ -53,7 +53,15 @@ public class PedidoService implements PedidoUseCase {
     @Override
     public Pedido actualizar(Long id, Pedido pedido) {
         Pedido actual = obtenerPorId(id);
+        if (actual.getEstado() != EstadoPedido.REGISTRADO) {
+            throw new ReglaNegocioException(
+                    "Solo se pueden editar pedidos en estado REGISTRADO"
+            );
+        }
         validar(pedido);
+        if (pedido.getEstado() != null) {
+            validarTransicion(actual.getEstado(), pedido.getEstado());
+        }
         validarCliente(pedido.getClienteId());
 
         Pedido actualizado = Pedido.builder()
@@ -74,6 +82,7 @@ public class PedidoService implements PedidoUseCase {
     @Override
     public Pedido cambiarEstado(Long id, EstadoPedido estado) {
         Pedido actual = obtenerPorId(id);
+        validarTransicion(actual.getEstado(), estado);
 
         return repository.guardar(Pedido.builder()
                 .id(actual.getId())
@@ -116,6 +125,32 @@ public class PedidoService implements PedidoUseCase {
 
         if (origen.trim().equalsIgnoreCase(destino.trim())) {
             throw new ReglaNegocioException("El origen y el destino no pueden ser iguales");
+        }
+    }
+
+    private void validarTransicion(EstadoPedido origen, EstadoPedido destino) {
+        if (origen == null || destino == null) {
+            throw new ReglaNegocioException("El estado del pedido es obligatorio");
+        }
+        if (origen == destino) {
+            return; // Operacion idempotente: repetir el mismo estado no modifica el flujo.
+        }
+
+        boolean permitido = switch (origen) {
+            case REGISTRADO -> destino == EstadoPedido.PROGRAMADO
+                    || destino == EstadoPedido.CANCELADO;
+            case PROGRAMADO -> destino == EstadoPedido.REGISTRADO
+                    || destino == EstadoPedido.EN_VIAJE
+                    || destino == EstadoPedido.CANCELADO;
+            case EN_VIAJE -> destino == EstadoPedido.FINALIZADO
+                    || destino == EstadoPedido.CANCELADO;
+            case FINALIZADO, CANCELADO -> false;
+        };
+
+        if (!permitido) {
+            throw new ReglaNegocioException(
+                    "Transicion no permitida del pedido: " + origen + " -> " + destino
+            );
         }
     }
 

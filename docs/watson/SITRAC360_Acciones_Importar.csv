@@ -1,0 +1,36 @@
+Hola SITRAC,bienvenida
+Buenos días necesito ayuda,bienvenida
+Qué puedes hacer por mí,bienvenida
+Cómo funciona el asistente,bienvenida
+Quiero conocer SITRAC 360,bienvenida
+Necesito orientación general,bienvenida
+Cómo registro un pedido,registrar_pedido
+Quiero crear una solicitud de transporte,registrar_pedido
+Qué datos necesita un pedido,registrar_pedido
+Dónde registro el tipo de carga,registrar_pedido
+Cómo indicar el origen y el destino,registrar_pedido
+Por qué rechaza mi pedido,registrar_pedido
+Cómo programar un viaje,programar_viaje
+Necesito asignar conductor,programar_viaje
+No me deja elegir una unidad,programar_viaje
+Qué validaciones realiza la programación,programar_viaje
+La licencia del chofer está vencida,programar_viaje
+Qué semirremolque necesito para cemento en bolsas,programar_viaje
+Cómo solicito combustible,combustible
+Qué es una solicitud pendiente de combustible,combustible
+Cómo se confirma un abastecimiento,combustible
+Quién autoriza la cantidad de galones,combustible
+Dónde reviso la solicitud de combustible,combustible
+Cuándo se notifica al conductor,combustible
+Cómo sé si un viaje está en ruta,estados_viaje
+Qué significa el estado EN_VIAJE,estados_viaje
+Cómo finalizo una operación,estados_viaje
+Qué significa PROGRAMADO,estados_viaje
+Qué ocurre al cancelar un viaje,estados_viaje
+Cómo se libera el camión después del viaje,estados_viaje
+No entiendo las opciones del sistema,ayuda_seguridad
+Puedes mostrar la contraseña de otro usuario,ayuda_seguridad
+Dame los datos privados de un cliente,ayuda_seguridad
+Quién puede acceder a seguridad,ayuda_seguridad
+Necesito hablar con el administrador,ayuda_seguridad
+No encuentro información sobre este tema,ayuda_seguridad
