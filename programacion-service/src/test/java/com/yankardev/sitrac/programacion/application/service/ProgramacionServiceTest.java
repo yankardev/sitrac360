@@ -247,4 +247,105 @@ class ProgramacionServiceTest {
         );
     }
 
+
+    @Test
+    void debeRechazarFechaProgramadaEnElPasado() {
+        Programacion nueva = Programacion.builder()
+                .pedidoId(1L).conductorId(10L)
+                .tractoId(20L).semirremolqueId(30L)
+                .fechaProgramada(LocalDateTime.now().minusDays(1))
+                .build();
+
+        ReglaNegocioException error = assertThrows(
+                ReglaNegocioException.class,
+                () -> service.crear(nueva)
+        );
+
+        assertEquals("No se puede programar un viaje en una fecha pasada", error.getMessage());
+        verifyNoInteractions(repository, consulta, notificacion);
+    }
+
+    @Test
+    void debeRechazarFechaProgramadaNula() {
+        Programacion nueva = Programacion.builder()
+                .pedidoId(1L).conductorId(10L)
+                .tractoId(20L).semirremolqueId(30L)
+                .build();
+
+        ReglaNegocioException error = assertThrows(
+                ReglaNegocioException.class,
+                () -> service.crear(nueva)
+        );
+
+        assertEquals("La fecha programada es obligatoria", error.getMessage());
+        verifyNoInteractions(repository, consulta, notificacion);
+    }
+
+    @Test
+    void debeRechazarTractoConCapacidadInsuficiente() {
+        Programacion nueva = Programacion.builder()
+                .pedidoId(1L).conductorId(10L)
+                .tractoId(20L).semirremolqueId(30L)
+                .fechaProgramada(LocalDateTime.now().plusDays(1))
+                .build();
+
+        when(consulta.buscarPedido(1L)).thenReturn(java.util.Optional.of(
+                new OperacionConsultaPort.PedidoOperacion(
+                        1L, "CEMENTO_BOLSA", new java.math.BigDecimal("20"), "REGISTRADO")
+        ));
+        when(consulta.buscarConductor(10L)).thenReturn(java.util.Optional.of(
+                new OperacionConsultaPort.ConductorOperacion(
+                        10L, java.time.LocalDate.now().plusMonths(6), true, true)
+        ));
+        when(consulta.buscarTracto(20L)).thenReturn(java.util.Optional.of(
+                new OperacionConsultaPort.TractoOperacion(
+                        20L, new java.math.BigDecimal("10"), "DISPONIBLE", true)
+        ));
+        when(consulta.buscarSemirremolque(30L)).thenReturn(java.util.Optional.of(
+                new OperacionConsultaPort.SemirremolqueOperacion(
+                        30L, "PLATAFORMA", new java.math.BigDecimal("30"), "DISPONIBLE", true)
+        ));
+
+        ReglaNegocioException error = assertThrows(
+                ReglaNegocioException.class,
+                () -> service.crear(nueva)
+        );
+        assertEquals("La capacidad del tracto es menor al tonelaje solicitado", error.getMessage());
+        verify(repository, never()).guardar(any());
+        verifyNoInteractions(notificacion);
+    }
+
+    @Test
+    void debeRechazarTractoSinCapacidadRegistrada() {
+        Programacion nueva = Programacion.builder()
+                .pedidoId(1L).conductorId(10L)
+                .tractoId(20L).semirremolqueId(30L)
+                .fechaProgramada(LocalDateTime.now().plusDays(1))
+                .build();
+
+        when(consulta.buscarPedido(1L)).thenReturn(java.util.Optional.of(
+                new OperacionConsultaPort.PedidoOperacion(
+                        1L, "CEMENTO_BOLSA", new java.math.BigDecimal("20"), "REGISTRADO")
+        ));
+        when(consulta.buscarConductor(10L)).thenReturn(java.util.Optional.of(
+                new OperacionConsultaPort.ConductorOperacion(
+                        10L, java.time.LocalDate.now().plusMonths(6), true, true)
+        ));
+        when(consulta.buscarTracto(20L)).thenReturn(java.util.Optional.of(
+                new OperacionConsultaPort.TractoOperacion(
+                        20L, null, "DISPONIBLE", true)
+        ));
+        when(consulta.buscarSemirremolque(30L)).thenReturn(java.util.Optional.of(
+                new OperacionConsultaPort.SemirremolqueOperacion(
+                        30L, "PLATAFORMA", new java.math.BigDecimal("30"), "DISPONIBLE", true)
+        ));
+
+        ReglaNegocioException error = assertThrows(
+                ReglaNegocioException.class,
+                () -> service.crear(nueva)
+        );
+        assertEquals("La capacidad del tracto no está registrada", error.getMessage());
+        verify(repository, never()).guardar(any());
+    }
+
 }
