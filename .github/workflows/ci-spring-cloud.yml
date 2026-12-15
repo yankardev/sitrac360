@@ -1,4 +1,4 @@
-name: SITRAC Final CI
+name: SITRAC 360 CI
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
       - name: Build backend
         run: |
           chmod +x mvnw
-          ./mvnw -B -DskipTests package
+          ./mvnw -B verify
 
       - name: Validate Docker Compose
         run: docker compose config -q
