@@ -15,6 +15,7 @@ import { Viajes } from './pages/viajes/viajes';
 import { Combustible } from './pages/combustible/combustible';
 import { Notificaciones } from './pages/notificaciones/notificaciones';
 import { Seguridad } from './pages/seguridad/seguridad';
+import { Asistente } from './pages/asistente/asistente';
 
 const TODOS = ['ADMIN', 'OPERADOR', 'COMBUSTIBLE', 'SUPERVISOR'];
 const OPERACION = ['ADMIN', 'OPERADOR', 'SUPERVISOR'];
@@ -39,6 +40,12 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         component: Dashboard,
+        canActivate: [roleGuard],
+        data: { roles: TODOS }
+      },
+      {
+        path: 'asistente',
+        component: Asistente,
         canActivate: [roleGuard],
         data: { roles: TODOS }
       },
