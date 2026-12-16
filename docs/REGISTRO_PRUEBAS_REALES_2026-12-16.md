@@ -12,7 +12,7 @@
 | E2E-07 | 16/12 02:09 | Registrar email de prueba y reintentar notificación | Crear comunicación en demo | Entrada `SIMULADA`, con destinatario de prueba | **PASS** · pantalla |
 | E2E-08 | 16/12 02:21 | Finalizar `VIA-4` / `PROG-4` / `PED-4` | Finalizar entidades sincronizadas | GET /viajes/4 `FINALIZADO`; /programaciones/4 `FINALIZADA`; /pedidos/4 `FINALIZADO` | **PASS** · GET REST |
 | E2E-09 | 16/12 tras 02:21 | Liberar conductor 1, tracto T1A-201, semirremolque S1A-301 | Disponibilidad en los tres recursos | conductor `True`, tracto `DISPONIBLE`, semirremolque `DISPONIBLE` | **PASS** · REST |
-| E2E-10 | 16/12 02:21 | Consumir `VIAJE_FINALIZADO` | Comunicación al cliente, PDF de constancia | 1 registro `SIMULADA` para VIA-4/PED-4 con `tieneAdjunto=true`/etiqueta «PDF generado» en pantalla | **PARCIAL:** no se verificó archivo PDF descargado; no SMTP |
+| E2E-10 | 16/12 02:21 | Consumir `VIAJE_FINALIZADO` | Comunicación al cliente, PDF de constancia | 1 registro `SIMULADA` para VIA-4/PED-4; la interfaz muestra la etiqueta «Constancia PDF generada» | **PARCIAL:** no se verificó archivo PDF descargado; no SMTP |
 | IBM-01 | 16/12 | Desplegar agente watsonx Orchestrate Live | Agente disponible | Panel con indicador Live; script oficial integrado | **PASS** · IBM |
 | IBM-02 | 16/12 | Abrir widget en Angular `/asistente` | Chat visible | Botón flotante, inicialmente error de autenticación | **PASS** carga UI; auth falló inicialmente |
 | IBM-03 | 16/12 | Revisar `Settings → Embed Security` | Permitir demo informativa | Con Security On y sin llave pública el chat falló; tras ajuste temporal apareció chat | **PASS** demo; seguridad anónima temporal |
