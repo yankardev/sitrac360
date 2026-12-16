@@ -43,6 +43,18 @@ El archivo anterior `public/config/watson-assistant.json` corresponde al cargado
 
 Este es un agente de **watsonx Orchestrate Agent Builder**. Su archivo de configuración pública de chat NO equivale al archivo `action-skill.json` exportado desde el antiguo **Assistant Builder** de Watson Assistant que pide el curso. Confirmar con el docente si acepta la exportación del agente Orchestrate como equivalente o solicita formato original.
 
+## Idioma español para la experiencia de chat
+
+IBM distingue el idioma de las respuestas del modelo (Behavior > Instructions) del idioma de la interfaz, saludo y sugerencias.
+
+1. En IBM watsonx Orchestrate, abrir **avatar → Settings → Platform languages**.
+2. En **Add a language**, habilitar `Spanish` y guardar. En **Default languages for all users**, configurar `Spanish` y guardar.
+3. En la barra superior `EN`, seleccionar `Español` y confirmar.
+4. El frontend Angular añade `chatOptions.onLoad(instance)` que llama a `instance.updateLocale('es')` y `instance.updateWelcomeScreen()` para el saludo público en español.
+5. Para sustituir preguntas genéricas como `Formalize Message`, en la configuración del agente editar **Welcome message** y **Quick start prompts** con temas de SITRAC; IBM indica que el texto fuente en Agent Builder se escribe en inglés y que la interfaz lo traduce automáticamente según la lengua seleccionada. Después crear versión nueva y hacer `Deploy to Live`.
+6. Actualizar navegador (Ctrl+F5) y abrir el chat. Si muestra una sesión antigua, iniciar conversación nueva. Probar preguntas de pedidos y GPS; no declarar éxito sin prueba visual.
+
+Documentación IBM: https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=settings-managing-language-preferences y https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=tutorials-creating-language-selector-in-chat-header
 ## Evidencias para el informe
 
 - Captura de agente publicado con indicador **Live**.
