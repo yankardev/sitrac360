@@ -173,7 +173,7 @@ export class Asistente implements OnInit {
       }
       try {
         Promise.resolve(ventana.wxoLoader.init())
-          .then(() => this.estado.set('Asistente publicado conectado. Puedes conversar con IBM.'))
+          .then(() => this.estado.set('Interfaz de IBM cargada. Abre el chat y comprueba que puedes conversar. Si aparece Authentication Error, revisa Settings > Embed Security en IBM.'))
           .catch(() => this.estado.set('IBM no pudo iniciar el chat. Revisa el canal Embedded agent.'));
       } catch {
         this.estado.set('No se pudo iniciar el chat de IBM. Comprueba la consola del navegador.');
