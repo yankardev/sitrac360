@@ -43,7 +43,10 @@ type VentanaOrchestrate = Window & {
           clientes o viajes sin una integración autenticada con las APIs de SITRAC.
         </p>
         <p class="nota">
-          Conversa con el asistente publicado de IBM. Si el chat no aparece, revisa el aviso y la conexión a IBM Cloud.
+          Para iniciar la conversación, pulsa el botón azul de IBM situado en la esquina inferior derecha.
+        </p>
+        <p class="ayuda-chat">
+          El agente ofrece orientación general; no consulta datos privados ni modifica operaciones sin herramientas autenticadas.
         </p>
       </div>
 
@@ -75,7 +78,12 @@ type VentanaOrchestrate = Window & {
     .panel { border: 1px solid #cbd5e1; border-radius: 16px; padding: 28px; background: #ffffff; }
     .panel h2 { margin-top: 0; }
     .nota { font-size: 14px; color: #64748b; }
-    .chat-root { width: 100%; min-height: 480px; margin-top: 18px; }
+    /* IBM muestra un lanzador flotante: el contenedor no debe reservar 480 px vacíos.
+       Si IBM inserta contenido en línea, el elemento crece con ese contenido. */
+    .chat-root { width: 100%; min-height: 0; }
+    .chat-root:empty { display: none; }
+    .ayuda-chat { font-size: 14px; padding: 12px 14px; background: #eff6ff;
+      border-left: 3px solid #2563eb; border-radius: 6px; color: #1e3a8a; }
     .ayuda { margin-top: 18px; }
     .preguntas { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
     .pregunta { border: 1px solid #0f766e; border-radius: 8px; background: #f0fdfa;
