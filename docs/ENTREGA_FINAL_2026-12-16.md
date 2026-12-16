@@ -2,7 +2,7 @@
 **Fecha de corte:** 16/12/2026 · **Proyecto:** NEXCODE / SITRAC 360 · **Curso:** Proyecto Integrador (02423), VI ciclo, Cibertec.
 
 ## 1. Fuentes y criterio de evaluación
-Se contrastaron: «6.- PR 2026 06 Proyecto Integrador (02423).pdf» (Plan del Proyecto), «Guía_del_curso.pdf», «Silabo_del_curso.pdf» y «Plantilla de Informe de Proyecto_Nivel 2 - IV-V-VI.docx»; el Jira SITRAC (40 incidencias / tablero 2); y el código en `yankardev/sitrac360` rama `master`.
+Se contrastaron: «6.- PR 2026 06 Proyecto Integrador (02423).pdf» (Plan del Proyecto), «Guía_del_curso.pdf», «Silabo_del_curso.pdf» y «Plantilla de Informe de Proyecto_Nivel 2 - IV-V-VI.docx»; el Jira SITRAC (42 incidencias / tablero 2 (9 Listo, 23 En revisión, 10 En curso)); y el código en `yankardev/sitrac360` rama `master`.
 
 **Principio:** La presencia de código no prueba su funcionamiento. La integración real se acredita solo con respuestas, capturas y datos aportados por el equipo. Un flujo de CI exitoso no sustituye pruebas de usuario. No presentar tareas pendientes como finalizadas.
 
@@ -10,14 +10,14 @@ Se contrastaron: «6.- PR 2026 06 Proyecto Integrador (02423).pdf» (Plan del Pr
 
 | Entregable obligatorio | Evidencia existente | Estado / acción antes de entregar |
 |---|---|---|
-| Presentación del proyecto | `SITRAC360_Presentacion_Cierre.pdf` anterior a pruebas; documentos y repositorio | **ACTUALIZAR** diapositivas con evidencias actuales. Entregar también `.pptx` editable. |
+| Presentación del proyecto | Informe y sustentación editables de 16/12/2026 ya elaborados en los archivos del equipo. | **REVISAR** contra plantilla y actualizar al cerrar pruebas/anexos. |
 | Planteamiento del problema | Informe técnico previo y diagnóstico del transporte | **REVISAR** y conservar el problema de control de recursos y trazabilidad. |
 | Justificación | Informe técnico previo, beneficiarios directos e indirectos | **REVISAR** la correspondencia con el alcance efectivamente validado. |
 | Alcance, riesgos e interesados | `docs/REVISION_FINAL_SITRAC360.md`, `docs/PLAN_SPRINTS_CIERRE.md` | **COMPLETAR** matriz de riesgos e interesados con responsables. |
 | Informe de viabilidad | Información técnica/económica preliminar | **AMPLIAR** evaluación técnica, operativa y económica como estimación, no ahorro medido. |
 | Product Backlog | Historias `SITRAC-9` a `SITRAC-30` en Jira | **EXISTE**; confirmar priorización y criterios de aceptación en Jira. |
 | Release Plan | `docs/PLAN_SPRINTS_CIERRE.md` | **EXISTE** con cuatro sprints de dos semanas; no atribuir fechas retrospectivas. |
-| Sprint Backlogs | 40 tickets Jira y sprints 4–7 creados | **PARCIAL**: sprints se mantienen en `future`; explicar que es planificación, no evidencia de ceremonias. |
+| Sprint Backlogs | 42 tickets Jira y sprints 4–7 creados | **PARCIAL**: sprints se mantienen en `future`; explicar que es planificación, no evidencia de ceremonias. |
 | Plan de pruebas | `docs/PLAN_PRUEBAS_CIERRE.md`; 19 JUnit | **ACTUALIZAR** con ejecución E2E real del 16/12. |
 | Plan de integración continua | `.github/workflows/ci-spring-cloud.yml` y documento independiente | **COMPLETADO** como diseño y pipeline real; incluir capturas/run de Actions. |
 | Informes de avance por sprint | `docs/INFORMES_AVANCE_SPRINTS_2026.md` | **RECONSTRUCCIÓN DOCUMENTAL** a partir de commits y pruebas; no inventar Daily/Review. |
@@ -53,7 +53,7 @@ Fuente de pruebas: capturas y respuestas PowerShell proporcionadas por el equipo
 
 **P0 — Bloqueantes académicos**
 1. **Exportar JSON auténtico del skill** desde IBM, o conseguir confirmación del docente sobre exportación equivalente de watsonx Orchestrate Agent Builder. El JSON web de `orchestrationID` **no sirve** como skill.
-2. **Actualizar y entregar informe final editable y presentación editable**, con capturas reales. No exponer el PDF antiguo que dice «IBM pendiente» o «demostración pendiente».
+2. **Revisar informe y presentación editables ya generados**, con portada, anexos y capturas finales. No exponer el PDF antiguo que dice «IBM pendiente» o «demostración pendiente».
 3. **Verificar archivos exactos que serán entregados** en el aula virtual; el GitHub público no reemplaza automáticamente los `.docx`/`.pptx` solicitados.
 
 **P1 — Calidad de sustentación**
@@ -91,4 +91,11 @@ Fuente de pruebas: capturas y respuestas PowerShell proporcionadas por el equipo
 **Contingencia:** si el equipo de exposición no ejecuta todos los servicios, usar las capturas auténticas existentes y declarar el alcance de esa evidencia. No inventar resultados ni atribuirlos a una ejecución nueva.
 
 ## 8. Estado global
-**MVP principal probado en la PC original.** **Pendientes académicos reales**: exportación IBM, actualización informe/presentación, formalización de informes sprint y anexos de evidencias de aceptación. Jira se ha actualizado por evidencia; los cuatro sprints permanecen en estado `future` y no deben presentarse como sprints ejecutados formalmente sin registro.
+**MVP principal probado en la PC original.** **Pendientes académicos reales**: exportación IBM, revisión final de informe/presentación editables ya elaborados, formalización de informes sprint y anexos de evidencias de aceptación. Jira se ha actualizado por evidencia; los cuatro sprints permanecen en estado `future` y no deben presentarse como sprints ejecutados formalmente sin registro.
+
+
+## Actualización de cierre técnico
+- Revisión de Jira al 16/12: 42 incidencias confirmadas; no cambiar estados sin evidencia.
+- Generador de constancia PDF ejecutado aisladamente usando Java 21 y datos ficticios; archivo A4 de una página abierto y revisado visualmente. No es constancia del viaje 4 ni prueba de envío SMTP.
+- Nuevas pruebas automáticas de PDF y artefacto CI propuestos, pendientes de verificación del pipeline.
+- Ver [Cierre de aceptación y evidencias](CIERRE_ACEPTACION_Y_EVIDENCIAS.md) para instrucciones de pruebas negativas, matriz de IBM, criterios de cierre y checklist documental.
