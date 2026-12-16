@@ -2,22 +2,23 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 
-interface WatsonConfig {
-  integrationID: string;
-  region: string;
-  serviceInstanceID: string;
+// Identificadores de la integración web PUBLICA de IBM. Nunca colocar API keys aquí.
+interface OrchestrateConfig {
+  orchestrationID: string;
+  hostURL: string;
+  rootElementID: string;
+  deploymentPlatform: 'ibmcloud';
+  crn: string;
+  chatOptions: { agentId: string; agentEnvironmentId: string };
 }
 
-interface WatsonChatInstance {
-  render(): Promise<unknown> | void;
+interface OrchestrateLoader {
+  init(): void | Promise<unknown>;
 }
 
-interface WatsonEmbedOptions extends WatsonConfig {
-  onLoad(instance: WatsonChatInstance): void;
-}
-
-type VentanaWatson = Window & {
-  watsonAssistantChatOptions?: WatsonEmbedOptions;
+type VentanaOrchestrate = Window & {
+  wxOConfiguration?: OrchestrateConfig;
+  wxoLoader?: OrchestrateLoader;
 };
 
 @Component({
@@ -35,16 +36,18 @@ type VentanaWatson = Window & {
       </div>
 
       <div class="panel">
-        <h2>IBM watsonx Assistant</h2>
+        <h2>IBM watsonx Orchestrate</h2>
         <p>{{ estado() }}</p>
         <p class="nota">
           El asistente brinda orientación general. No debe mostrar datos reales de
           clientes o viajes sin una integración autenticada con las APIs de SITRAC.
         </p>
         <p class="nota">
-          Si está configurado, utiliza el botón de chat de IBM que aparece en la página.
+          Conversa con el asistente publicado de IBM. Si el chat no aparece, revisa el aviso y la conexión a IBM Cloud.
         </p>
       </div>
+
+      <div id="sitrac-wxo-root" class="chat-root" aria-label="Chat oficial IBM watsonx Orchestrate"></div>
 
       <div class="panel ayuda" aria-label="Guia local de SITRAC 360">
         <h2>Guía operativa local</h2>
@@ -72,6 +75,7 @@ type VentanaWatson = Window & {
     .panel { border: 1px solid #cbd5e1; border-radius: 16px; padding: 28px; background: #ffffff; }
     .panel h2 { margin-top: 0; }
     .nota { font-size: 14px; color: #64748b; }
+    .chat-root { width: 100%; min-height: 480px; margin-top: 18px; }
     .ayuda { margin-top: 18px; }
     .preguntas { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
     .pregunta { border: 1px solid #0f766e; border-radius: 8px; background: #f0fdfa;
@@ -83,7 +87,7 @@ type VentanaWatson = Window & {
 })
 export class Asistente implements OnInit {
   private readonly http = inject(HttpClient);
-  readonly estado = signal('Comprobando la configuración de IBM Watson Assistant...');
+  readonly estado = signal('Comprobando la configuración de IBM watsonx Orchestrate...');
   readonly preguntaAbierta = signal<number | null>(0);
   readonly guia: {pregunta: string; respuesta: string}[] = [
     {
@@ -103,8 +107,8 @@ export class Asistente implements OnInit {
       respuesta: 'Ingresa en Viajes, localiza la operación y sigue los estados permitidos hasta FINALIZADO. Al cerrarse debe actualizarse el pedido y liberarse los recursos de operación; comprueba estos pasos en el entorno integrado.'
     },
     {
-      pregunta: '¿Qué es Watson Assistant?',
-      respuesta: 'IBM watsonx Assistant es el servicio de asistente conversacional externo. Esta página ofrece su integración web; para activarla necesitas los tres identificadores de IBM y acciones configuradas en tu instancia. La guía local no lo sustituye.'
+      pregunta: '¿Qué es watsonx Orchestrate?',
+      respuesta: 'IBM watsonx Orchestrate proporciona el agente conversacional externo de SITRAC 360. Las respuestas son orientativas: el agente no consulta datos privados del sistema ni ejecuta operaciones sin herramientas autenticadas. La guía local no sustituye el chat de IBM.'
     }
   ];
 
@@ -113,52 +117,81 @@ export class Asistente implements OnInit {
   }
 
   ngOnInit(): void {
-    this.http.get<WatsonConfig>('/config/watson-assistant.json').subscribe({
+    this.http.get<OrchestrateConfig>('/config/watson-orchestrate.json').subscribe({
       next: configuracion => this.cargarChat(configuracion),
       error: () => this.estado.set(
-        'No se encontró la configuración. Revisa public/config/watson-assistant.json.'
+        'No se encontró /config/watson-orchestrate.json. La guía local sigue disponible.'
       )
     });
   }
 
-  private cargarChat(configuracion: WatsonConfig): void {
-    const { integrationID, region, serviceInstanceID } = configuracion;
-    if (![integrationID, region, serviceInstanceID].every(
-      valor => typeof valor === 'string' && valor.trim().length > 0
-    )) {
-      this.estado.set(
-        'Watson todavía no está configurado. Completa los tres identificadores ' +
-        'en public/config/watson-assistant.json; no agregues claves API.'
-      );
+  private cargarChat(configuracion: OrchestrateConfig): void {
+    const valores = [
+      configuracion?.orchestrationID,
+      configuracion?.hostURL,
+      configuracion?.crn,
+      configuracion?.chatOptions?.agentId,
+      configuracion?.chatOptions?.agentEnvironmentId
+    ];
+    if (!valores.every(valor => typeof valor === 'string' && valor.trim().length > 0)) {
+      this.estado.set('Configuración pública incompleta. Revisa /config/watson-orchestrate.json.');
       return;
     }
 
-    if (document.getElementById('sitrac-watson-entry')) {
-      this.estado.set('El chat de IBM Watson ya se cargó en esta sesión.');
+    let host: URL;
+    try {
+      host = new URL(configuracion.hostURL);
+    } catch {
+      this.estado.set('La URL de IBM watsonx Orchestrate no es válida.');
+      return;
+    }
+    if (host.protocol !== 'https:' || !host.hostname.endsWith('.watson-orchestrate.cloud.ibm.com')) {
+      this.estado.set('El host configurado no corresponde a IBM watsonx Orchestrate.');
       return;
     }
 
-    const ventana = window as VentanaWatson;
-    ventana.watsonAssistantChatOptions = {
-      integrationID,
-      region,
-      serviceInstanceID,
-      onLoad: instancia => {
-        Promise.resolve(instancia.render())
-          .then(() => this.estado.set('Chat integrado. Abre el botón de IBM Watson.'))
-          .catch(() => this.estado.set('No se pudo mostrar el chat de IBM Watson.'));
+    const ventana = window as VentanaOrchestrate;
+    ventana.wxOConfiguration = {
+      ...configuracion,
+      hostURL: host.origin,
+      rootElementID: 'sitrac-wxo-root',
+      deploymentPlatform: 'ibmcloud'
+    };
+
+    const iniciar = (): void => {
+      if (!ventana.wxoLoader) {
+        this.estado.set('El script de IBM cargó, pero no está disponible el inicializador del chat.');
+        return;
+      }
+      try {
+        Promise.resolve(ventana.wxoLoader.init())
+          .then(() => this.estado.set('Asistente publicado conectado. Puedes conversar con IBM.'))
+          .catch(() => this.estado.set('IBM no pudo iniciar el chat. Revisa el canal Embedded agent.'));
+      } catch {
+        this.estado.set('No se pudo iniciar el chat de IBM. Comprueba la consola del navegador.');
       }
     };
 
-    this.estado.set('Cargando la integración oficial de IBM Watson...');
+    this.estado.set('Cargando el asistente oficial de IBM watsonx Orchestrate...');
+    const existente = document.getElementById('sitrac-wxo-loader');
+    if (existente) {
+      if (ventana.wxoLoader) {
+        iniciar();
+      } else {
+        existente.addEventListener('load', iniciar, { once: true });
+      }
+      return;
+    }
+
     const script = document.createElement('script');
-    script.id = 'sitrac-watson-entry';
-    script.src = 'https://web-chat.global.assistant.watson.appdomain.cloud/versions/latest/WatsonAssistantChatEntry.js';
+    script.id = 'sitrac-wxo-loader';
+    script.src = `${host.origin}/wxochat/wxoLoader.js?embed=true`;
     script.async = true;
-    script.onerror = () => {
+    script.addEventListener('load', iniciar, { once: true });
+    script.addEventListener('error', () => {
       script.remove();
-      this.estado.set('No se pudo conectar con IBM Watson. Comprueba la red y la región.');
-    };
+      this.estado.set('No se pudo descargar el chat de IBM. Comprueba internet y permisos del canal.');
+    }, { once: true });
     document.head.appendChild(script);
   }
 }
