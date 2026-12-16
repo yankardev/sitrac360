@@ -207,7 +207,7 @@ export class Combustible implements OnInit {
 
     return this.notificaciones.find(item =>
       item.tipoEvento === 'ABASTECIMIENTO_CONFIRMADO' &&
-      (item.referencia?.includes(referenciaSolicitud) || item.referencia?.includes(referenciaProgramacion))
+      item.referencia?.trim() === `${referenciaSolicitud} / ${referenciaProgramacion}`
     );
   }
 
