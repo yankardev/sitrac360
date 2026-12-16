@@ -9,9 +9,23 @@ $results=foreach($s in $services){
  $tcp=New-Object Net.Sockets.TcpClient;$ok=$false
  try{$t=$tcp.ConnectAsync('127.0.0.1',[int]$s.Port);$ok=$t.Wait(900) -and $tcp.Connected}
  catch{$ok=$false}finally{$tcp.Close()}
- [pscustomobject]@{Fecha=(Get-Date).ToString('s');Servicio=$s.Name;Puerto=$s.Port;EstadoTCP=$(if($ok){'OK'}else{'FALLA'})}
+ $estado = if ($ok) { 'OK' } else { 'FALLA' }
+ $proceso = '-'
+ if ($ok -and $s.Name -notin @('MySQL','RabbitMQ')) {
+   $listener = Get-NetTCPConnection -LocalPort ([int]$s.Port) -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+   if ($listener) {
+     $owner = Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue
+     if ($owner) {
+       $proceso = $owner.ProcessName
+       if ($owner.ProcessName -notin @('java','javaw')) {
+         $estado = 'PUERTO AJENO'
+       }
+     }
+   }
+ }
+ [pscustomobject]@{Fecha=(Get-Date).ToString('s');Servicio=$s.Name;Puerto=$s.Port;EstadoTCP=$estado;Proceso=$proceso}
 }
 $results|Format-Table -AutoSize
 $results|Export-Csv (Join-Path $state 'evidencia-puertos.csv') -NoTypeInformation -Encoding UTF8
 Write-Host 'ATENCION: prueba de puertos NO equivale a prueba funcional HTTP/MySQL/RabbitMQ.'
-if(($results|Where-Object{$_.EstadoTCP -eq 'FALLA'}).Count -gt 0){exit 1}
+if(($results|Where-Object{$_.EstadoTCP -ne 'OK'}).Count -gt 0){exit 1}
