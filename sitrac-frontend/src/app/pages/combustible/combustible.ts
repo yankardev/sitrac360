@@ -162,7 +162,7 @@ export class Combustible implements OnInit {
           this.solicitudes = this.solicitudes.map(item =>
             item.id === actualizada.id ? actualizada : item
           );
-          this.mensaje = `Solicitud #SOL-${this.codigo(actualizada.id)} confirmada. RabbitMQ publicó el evento para notificar al conductor.`;
+          this.mensaje = `Solicitud #SOL-${this.codigo(actualizada.id)} confirmada. Comprueba el registro de notificaciones para verificar la entrega del evento.`;
           this.solicitudSeleccionada = null;
           this.formularioConfirmacion = this.confirmacionVacia();
           window.setTimeout(() => this.cargarNotificaciones(), 900);
@@ -173,8 +173,13 @@ export class Combustible implements OnInit {
       });
   }
 
+  puedeReintentarNotificacion(solicitud: SolicitudAbastecimiento): boolean {
+    const registro = this.notificacionDeSolicitud(solicitud);
+    return !registro || registro.estado === 'OMITIDA' || registro.estado === 'ERROR';
+  }
+
   generarNotificacion(solicitud: SolicitudAbastecimiento): void {
-    if (this.notificacionDeSolicitud(solicitud) || this.notificandoId !== null) return;
+    if (!this.puedeReintentarNotificacion(solicitud) || this.notificandoId !== null) return;
 
     this.notificandoId = solicitud.id;
     this.error = '';
@@ -202,7 +207,7 @@ export class Combustible implements OnInit {
 
     return this.notificaciones.find(item =>
       item.tipoEvento === 'ABASTECIMIENTO_CONFIRMADO' &&
-      (item.referencia?.includes(referenciaSolicitud) || item.referencia?.includes(referenciaProgramacion))
+      item.referencia?.trim() === `${referenciaSolicitud} / ${referenciaProgramacion}`
     );
   }
 

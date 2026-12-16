@@ -40,7 +40,7 @@
   <article class="summary-card">
     <div class="summary-icon blue">✉</div>
     <div>
-      <span>Notificaciones al conductor</span>
+      <span>Eventos de notificación</span>
       <strong>{{ totalNotificacionesConductor }}</strong>
     </div>
   </article>
@@ -147,12 +147,12 @@
             </span>
             <span class="secondary">{{ detalleNotificacion(solicitud) }}</span>
             <button
-              *ngIf="!notificacionDeSolicitud(solicitud)"
+              *ngIf="puedeReintentarNotificacion(solicitud)"
               class="secondary-button"
               type="button"
               [disabled]="notificandoId !== null"
               (click)="generarNotificacion(solicitud)">
-              {{ notificandoId === solicitud.id ? 'Generando...' : 'Generar notificación' }}
+              {{ notificandoId === solicitud.id ? 'Generando...' : (notificacionDeSolicitud(solicitud) ? 'Reintentar notificación' : 'Generar notificación') }}
             </button>
           </td>
         </tr>
