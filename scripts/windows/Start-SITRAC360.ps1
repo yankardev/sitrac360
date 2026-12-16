@@ -87,7 +87,43 @@ if (Test-Path $pidFile) {
   }
 }
 foreach($module in $modules){
- if(PuertoActivo $module.Port){Write-Warning ("Puerto {0} ocupado; se omite {1}." -f $module.Port,$module.Name);continue}
+ if(PuertoActivo $module.Port){
+   $listener = Get-NetTCPConnection -LocalPort $module.Port -State Listen -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+   if (-not $listener) {
+     throw ("Puerto {0} ocupado y no se pudo identificar el proceso. No se omite {1} sin verificar." -f $module.Port,$module.Name)
+   }
+   $ownerPid = [int]$listener.OwningProcess
+   $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$ownerPid" -ErrorAction SilentlyContinue
+   $trackedOwner = @($tracked | Where-Object {
+     $_.Name -eq $module.Name -and [int]$_.Port -eq [int]$module.Port -and [int]$_.Pid -eq $ownerPid
+   }).Count -gt 0
+   $jarDirectory = Join-Path (Join-Path $root $module.Name) 'target'
+   $javaOwner = $owner -and $owner.Name -match '^javaw?\.exe
+ $target=Join-Path (Join-Path $root $module.Name) 'target'
+ $jar=Get-ChildItem $target -Filter '*.jar' -File -ErrorAction SilentlyContinue |
+      Where-Object{$_.Name -notlike '*-sources.jar'} |
+      Sort-Object LastWriteTime -Descending | Select-Object -First 1
+ if(-not $jar){throw "JAR no encontrado para $($module.Name)."}
+ $p=Start-Process -FilePath $java -ArgumentList @('-jar',('"'+$jar.FullName+'"')) -WorkingDirectory $root -PassThru -RedirectStandardOutput (Join-Path $state ($module.Name+'.log')) -RedirectStandardError (Join-Path $state ($module.Name+'.err.log'))
+ $tracked = @($tracked | Where-Object { $_.Name -ne $module.Name })
+ $tracked += [pscustomobject]@{Name=$module.Name;Pid=$p.Id;Jar=$jar.FullName;Port=$module.Port}
+ Write-Host ("Iniciado {0} PID {1}" -f $module.Name,$p.Id)
+ Start-Sleep -Seconds 2
+}
+$tracked | Export-Csv $pidFile -NoTypeInformation -Encoding UTF8
+Write-Host ("Procesos SITRAC registrados: {0}" -f $tracked.Count)
+Write-Host "Revisar logs en $state y ejecutar scripts\windows\Test-SITRAC360.ps1 -Perfil $Perfil."
+Write-Host 'Para Angular: cd sitrac-frontend; npm ci; npm start'
+ -and
+        [string]$owner.CommandLine -like ("*" + $jarDirectory + "*")
+   if ($trackedOwner -or $javaOwner) {
+     Write-Warning ("Puerto {0} atendido por {1} (PID {2}); se omite el arranque duplicado." -f $module.Port,$module.Name,$ownerPid)
+     continue
+   }
+   $ownerName = if ($owner) { $owner.Name } else { 'proceso desconocido' }
+   throw ("Conflicto de puerto: {0} corresponde a {1} pero lo utiliza {2} (PID {3}). Revise si puede detener ese servicio antes de iniciar SITRAC." -f $module.Port,$module.Name,$ownerName,$ownerPid)
+ }
  $target=Join-Path (Join-Path $root $module.Name) 'target'
  $jar=Get-ChildItem $target -Filter '*.jar' -File -ErrorAction SilentlyContinue |
       Where-Object{$_.Name -notlike '*-sources.jar'} |
