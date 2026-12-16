@@ -13,10 +13,10 @@
 
 ## Entregables y resultados comprobados
 
-- **Sprint 1:** el repositorio contiene controladores REST, entidades, adaptadores de persistencia y la aplicación Angular. La prueba integrada de todas las pantallas en el equipo de exposición aún necesita registro.
-- **Sprint 2:** PR #1 y #2 contienen 9 tests de servicios aprobados según logs de noviembre de 2026. PR #3 incorporó pantalla del asistente y el flujo de CI con Maven `verify`; la ejecución de GitHub Actions fue exitosa. **El Watson de IBM no funciona sin configurar sus identificadores y acciones.**
-- **Sprint 3:** existe código de `combustible-service`, `viaje-service`, `notification-service` y RabbitMQ en GitHub. Su integración real debe probarse en el equipo del usuario.
-- **Sprint 4:** CI, manual de ejecución sin Docker, plan de pruebas e informe/presentación. La exportación real de IBM y capturas deben anexarse tras ejecutar.
+- **Sprint 1:** el repositorio contiene controladores REST, entidades, adaptadores de persistencia y Angular. En el entorno local de exposición se validaron 13/13 puertos y 5 GET HTTP 200 (16/12). Faltan capturas finales de roles/validaciones negativas.
+- **Sprint 2:** pruebas JUnit ampliadas a 19, CI Maven `verify` exitoso; PR #13–#16 integraron agente real IBM watsonx Orchestrate **Live** a Angular y se probó conversación. Pendientes: precisión GPS, 10 pruebas + fallback, interfaz completamente en español y skill JSON académico.
+- **Sprint 3:** pruebas reales del 16/12 confirman PROG-4→SOL-1, 50 galones confirmados, eventos RabbitMQ, notificaciones simuladas, VIA-4/PED-4/PROG-4 finalizados y conductor/tracto/semirremolque disponibles. Falta prueba negativa E2E y examinar adjunto PDF.
+- **Sprint 4:** CI 3 jobs exitosos, manual Windows sin Docker y pruebas de la PC. Exportación JSON real IBM e informe/presentación vigentes siguen pendientes para la entrega; ver auditoría final.
 
 ## Definición de terminado (DoD)
 
@@ -29,10 +29,20 @@
 
 ## Retrospectiva global de cierre (basada en evidencia)
 
-**Fortalezas:** Reutilización de arquitectura Spring Boot/Angular, modularidad, revisión mediante Pull Request, nueve pruebas unitarias verificadas y CI automatizada.
+**Fortalezas:** Reutilización de arquitectura Spring Boot/Angular, modularidad, Pull Requests revisables, diecinueve pruebas unitarias verificadas, flujo RabbitMQ real y CI automatizada.
 
 **Mejoras:** Reducir trabajo manual al levantar servicios sin Docker, ampliar integración HTTP/DB, proteger el acceso backend, y revisar consistencia al producirse fallos parciales entre servicios.
 
-**Obstáculos y acciones:** La indisponibilidad de Docker en el equipo exige arranque local; la ausencia de credenciales y acciones de IBM impide validar el asistente real. Solución prevista: scripts locales, cuentas/datos de prueba, y exportación IBM realizada desde el panel correspondiente.
+**Obstáculos y acciones:** La indisponibilidad de Docker exigió arranque local, que ya fue validado. La seguridad del chat embebido IBM impidió inicialmente conversar y se ajustó temporalmente para demo; el chat ya respondió. Resta exportación de un JSON académico compatible y restablecimiento de seguridad para producción.
 
 > Este documento organiza el trabajo según el calendario lógico del curso, **no certifica retrospectivamente cumplimiento de fechas**.
+
+
+## Consolidación de evidencias y entregables
+
+- [Informes de avance por Sprint](INFORMES_AVANCE_SPRINTS_2026.md)
+- [Registro E2E de pruebas reales](REGISTRO_PRUEBAS_REALES_2026-12-16.md)
+- [Auditoría de entrega Cibertec](ENTREGA_FINAL_2026-12-16.md)
+- [Plan de integración continua](PLAN_INTEGRACION_CONTINUA.md)
+
+**Los cuatro sprints Jira continúan en estado future.** Estos reportes no certifican fechas de ceremonia que no constan registradas.
