@@ -1,0 +1,11 @@
+{
+  "orchestrationID": "6e9a9b7599cf4a3fa839cf63e6dffdb7_3e3a63e0-5f5c-4d28-bfff-923f9163fb60",
+  "hostURL": "https://au-syd.watson-orchestrate.cloud.ibm.com",
+  "rootElementID": "sitrac-wxo-root",
+  "deploymentPlatform": "ibmcloud",
+  "crn": "crn:v1:bluemix:public:watsonx-orchestrate:au-syd:a/6e9a9b7599cf4a3fa839cf63e6dffdb7:3e3a63e0-5f5c-4d28-bfff-923f9163fb60::",
+  "chatOptions": {
+    "agentId": "ca35f046-3868-4210-9636-0027d93ea719",
+    "agentEnvironmentId": "55fc7789-30eb-4ed1-b2fd-fe050aa4c2f1"
+  }
+}
