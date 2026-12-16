@@ -67,7 +67,25 @@ if(-not $OmitirCompilacion){
    if($LASTEXITCODE -ne 0){throw 'La compilacion Maven fallo.'}
  }finally{Pop-Location}
 }
-$started=@()
+# Mantener los procesos que ya fueron iniciados por este script.
+# El cambio Base -> Operaciones -> Completo NO debe perder el registro
+# de los PID existentes, porque Stop-SITRAC360.ps1 lo necesita.
+$pidFile = Join-Path $state 'procesos.csv'
+$tracked = @()
+if (Test-Path $pidFile) {
+  foreach ($item in (Import-Csv $pidFile)) {
+    $existing = Get-CimInstance Win32_Process -Filter "ProcessId=$($item.Pid)" -ErrorAction SilentlyContinue
+    if ($existing -and $existing.CommandLine -and
+        $existing.CommandLine.Contains([string]$item.Jar)) {
+      $tracked += [pscustomobject]@{
+        Name = $item.Name
+        Pid = [int]$item.Pid
+        Jar = $item.Jar
+        Port = [int]$item.Port
+      }
+    }
+  }
+}
 foreach($module in $modules){
  if(PuertoActivo $module.Port){Write-Warning ("Puerto {0} ocupado; se omite {1}." -f $module.Port,$module.Name);continue}
  $target=Join-Path (Join-Path $root $module.Name) 'target'
@@ -76,10 +94,12 @@ foreach($module in $modules){
       Sort-Object LastWriteTime -Descending | Select-Object -First 1
  if(-not $jar){throw "JAR no encontrado para $($module.Name)."}
  $p=Start-Process -FilePath $java -ArgumentList @('-jar',('"'+$jar.FullName+'"')) -WorkingDirectory $root -PassThru -RedirectStandardOutput (Join-Path $state ($module.Name+'.log')) -RedirectStandardError (Join-Path $state ($module.Name+'.err.log'))
- $started += [pscustomobject]@{Name=$module.Name;Pid=$p.Id;Jar=$jar.FullName;Port=$module.Port}
+ $tracked = @($tracked | Where-Object { $_.Name -ne $module.Name })
+ $tracked += [pscustomobject]@{Name=$module.Name;Pid=$p.Id;Jar=$jar.FullName;Port=$module.Port}
  Write-Host ("Iniciado {0} PID {1}" -f $module.Name,$p.Id)
  Start-Sleep -Seconds 2
 }
-$started|Export-Csv (Join-Path $state 'procesos.csv') -NoTypeInformation -Encoding UTF8
+$tracked | Export-Csv $pidFile -NoTypeInformation -Encoding UTF8
+Write-Host ("Procesos SITRAC registrados: {0}" -f $tracked.Count)
 Write-Host "Revisar logs en $state y ejecutar scripts\windows\Test-SITRAC360.ps1 -Perfil $Perfil."
 Write-Host 'Para Angular: cd sitrac-frontend; npm ci; npm start'
