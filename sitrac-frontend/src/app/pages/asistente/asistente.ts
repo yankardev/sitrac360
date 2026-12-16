@@ -9,7 +9,20 @@ interface OrchestrateConfig {
   rootElementID: string;
   deploymentPlatform: 'ibmcloud';
   crn: string;
-  chatOptions: { agentId: string; agentEnvironmentId: string };
+  chatOptions: {
+    agentId: string;
+    agentEnvironmentId: string;
+    onLoad?: (instance: OrchestrateChatInstance) => void;
+  };
+}
+
+// API de localización del chat embebido (no afecta la autenticación).
+interface OrchestrateChatInstance {
+  updateLocale(locale: string): void | Promise<unknown>;
+  updateWelcomeScreen?(options: {
+    welcomeMessage: string;
+    description: string;
+  }): void | Promise<unknown>;
 }
 
 interface OrchestrateLoader {
@@ -163,7 +176,29 @@ export class Asistente implements OnInit {
       ...configuracion,
       hostURL: host.origin,
       rootElementID: 'sitrac-wxo-root',
-      deploymentPlatform: 'ibmcloud'
+      deploymentPlatform: 'ibmcloud',
+      chatOptions: {
+        ...configuracion.chatOptions,
+        onLoad: (instance: OrchestrateChatInstance): void => {
+          // IBM diferencia el idioma del modelo de los textos propios del widget.
+          // La configuración de plataforma también debe admitir Español.
+          try {
+            Promise.resolve(instance.updateLocale('es')).catch(() => {
+              this.estado.set('Chat cargado. Comprueba el idioma Español en Platform languages de IBM.');
+            });
+            if (instance.updateWelcomeScreen) {
+              Promise.resolve(instance.updateWelcomeScreen({
+                welcomeMessage: '¡Hola! Bienvenido al asistente de SITRAC 360',
+                description: 'Te ayudo con pedidos, programación, viajes, flota y combustible.'
+              })).catch(() => {
+                // No impedir el funcionamiento del chat si el tema no admite personalización.
+              });
+            }
+          } catch {
+            this.estado.set('Chat cargado. Revisa el idioma en Settings > Platform languages de IBM.');
+          }
+        }
+      }
     };
 
     const iniciar = (): void => {
