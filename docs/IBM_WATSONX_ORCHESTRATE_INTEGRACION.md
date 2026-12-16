@@ -23,6 +23,16 @@
    `https://au-syd.watson-orchestrate.cloud.ibm.com/wxochat/wxoLoader.js?embed=true`, bloqueos CSP/adblock, requisitos de dominio y permisos del canal Embedded agent.
 7. Si falla por dominio u orígenes permitidos, revisarlos en IBM Orchestrate → agente Live → Channels → Embedded agent; agregar el origen local `http://localhost:4200` únicamente si IBM lo permite.
 
+## Seguridad obligatoria del canal embebido
+
+IBM documenta que la seguridad del chat integrado está habilitada por defecto, pero un widget recién insertado **puede no inicializar** hasta configurar esa seguridad: https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=chat-configuring-security-embedded
+
+En el perfil de IBM Orchestrate ir a **Settings → Embed Security**:
+
+- **Demostración pública temporal sin datos sensibles ni herramientas conectadas:** IBM permite desactivar `Security` para acceso anónimo. Confirmar que se trata del agente de preguntas generales (0 Tools, 0 Knowledge sensibles), no usar datos personales reales, limitar a la demo y volver a activarla al finalizar. El widget será accesible para usuarios anónimos.
+- **Instalación real/protegida:** mantener `Security` activada, configurar par de claves RSA RS256, registrar la clave pública y firmar JWT desde un **backend**; jamás publicar la clave privada en Angular, JSON, Git ni JavaScript. Requiere implementación y pruebas adicionales que **no** incluye este PR.
+
+Fuente IBM: https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=applications-securing-embedded-chat
 ## Configuración
 
 El archivo JSON de Orchestrate contiene `orchestrationID`, `hostURL`, `crn`, `deploymentPlatform`, `rootElementID`, y los parámetros `chatOptions.agentId` y `chatOptions.agentEnvironmentId` obtenidos del script publicado. No son credenciales secretas, pero permiten identificar la integración y deben seguirse las políticas de acceso del canal.
