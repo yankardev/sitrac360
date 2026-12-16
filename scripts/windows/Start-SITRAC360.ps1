@@ -60,12 +60,21 @@ if($Perfil -in @('Operaciones','Completo') -and -not (PuertoActivo 5672)){
  throw 'RabbitMQ no responde en localhost:5672.'
 }
 if(-not $OmitirCompilacion){
- Push-Location $root
- try {
-   $names=($modules|ForEach-Object{$_.Name}) -join ','
-   & (Join-Path $root 'mvnw.cmd') -pl $names -am -DskipTests package
-   if($LASTEXITCODE -ne 0){throw 'La compilacion Maven fallo.'}
- }finally{Pop-Location}
+ # Windows puede bloquear un JAR cuando Java lo tiene abierto.
+ # Solo compilar los modulos cuyos puertos NO estan escuchando.
+ $pending = @($modules | Where-Object { -not (PuertoActivo $_.Port) })
+ if ($pending.Count -gt 0) {
+   Push-Location $root
+   try {
+     $names=($pending|ForEach-Object{$_.Name}) -join ','
+     Write-Host ("Compilando modulos sin proceso activo: {0}" -f $names)
+     & (Join-Path $root 'mvnw.cmd') -pl $names -am -DskipTests package
+     if($LASTEXITCODE -ne 0){throw 'La compilacion Maven fallo.'}
+   }finally{Pop-Location}
+ } else {
+   Write-Host 'No hay modulos pendientes: se omite Maven para evitar bloquear JAR en ejecucion.'
+ }
+ Write-Host 'AVISO: un servicio ya iniciado conserva su configuracion anterior; reinicielo individualmente si cambio application.properties o variables de entorno.'
 }
 # Mantener los procesos que ya fueron iniciados por este script.
 # El cambio Base -> Operaciones -> Completo NO debe perder el registro
