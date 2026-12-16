@@ -1,0 +1,44 @@
+# SITRAC 360 — Integración IBM watsonx Orchestrate (Agent Builder, entorno Live)
+
+**Fecha de configuración:** 16/12/2026. **Fuente de identificadores:** fragmento oficial `Embed on your website` copiado por el usuario desde IBM watsonx Orchestrate.
+
+## Estado
+
+- Se creó y desplegó el agente `SITRAC 360 - Asistente Virtual` en **Live**; probado en `Draft Preview` por el usuario con respuestas en español sobre registro de pedidos.
+- El frontend Angular usa el cargador oficial `wxochat/wxoLoader.js?embed=true`, no el cargador legado de Watson Assistant.
+- Configuración de identificadores *públicos* en `sitrac-frontend/public/config/watson-orchestrate.json`.
+- Componente Angular `/asistente` contiene un elemento exclusivo `id="sitrac-wxo-root"`, al que se apunta con `rootElementID`.
+- No guardar nunca una clave API, token de acceso o contraseñas en el JSON de Angular.
+- El agente es informativo: **sin Knowledge ni Tools**, no consulta MySQL, GPS ni microservicios de SITRAC.
+- La integración visual en el navegador del usuario está **pendiente de prueba real**, aunque CI valide la compilación.
+
+## Cómo probar en Windows
+
+1. Desde la raíz del repositorio `git pull origin master` (una vez fusionado el PR).
+2. En una terminal: `cd sitrac-frontend`, `npm start` (si ya está en marcha, Angular suele recompilar al cambiar archivos).
+3. Iniciar sesión en `http://localhost:4200`, abrir `http://localhost:4200/asistente`.
+4. Comprobar que no aparece ningún mensaje de configuración incompleta; revisar el área de chat IBM.
+5. Preguntar: «¿Cómo registro un pedido de transporte?» y «¿Dónde está el tracto T1A-201 ahora?»; la segunda pregunta debe reconocer que no tiene acceso a datos en tiempo real.
+6. Si no aparece el chat, abrir herramientas del navegador (F12) y verificar errores de carga del recurso:
+   `https://au-syd.watson-orchestrate.cloud.ibm.com/wxochat/wxoLoader.js?embed=true`, bloqueos CSP/adblock, requisitos de dominio y permisos del canal Embedded agent.
+7. Si falla por dominio u orígenes permitidos, revisarlos en IBM Orchestrate → agente Live → Channels → Embedded agent; agregar el origen local `http://localhost:4200` únicamente si IBM lo permite.
+
+## Configuración
+
+El archivo JSON de Orchestrate contiene `orchestrationID`, `hostURL`, `crn`, `deploymentPlatform`, `rootElementID`, y los parámetros `chatOptions.agentId` y `chatOptions.agentEnvironmentId` obtenidos del script publicado. No son credenciales secretas, pero permiten identificar la integración y deben seguirse las políticas de acceso del canal.
+
+El archivo anterior `public/config/watson-assistant.json` corresponde al cargador legado de IBM Watson Assistant, y ya no es consumido por la pantalla `/asistente`.
+
+## Diferencia con entregable académico
+
+Este es un agente de **watsonx Orchestrate Agent Builder**. Su archivo de configuración pública de chat NO equivale al archivo `action-skill.json` exportado desde el antiguo **Assistant Builder** de Watson Assistant que pide el curso. Confirmar con el docente si acepta la exportación del agente Orchestrate como equivalente o solicita formato original.
+
+## Evidencias para el informe
+
+- Captura de agente publicado con indicador **Live**.
+- Captura de configuración Embedded agent sin credenciales.
+- Captura de `/asistente` mostrando conversación IBM auténtica.
+- Respuestas a consulta funcional y consulta fuera de alcance.
+- Enlace al commit y resultado CI de Angular.
+
+**Documentación IBM:** https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=integrating-agents-web-applications
