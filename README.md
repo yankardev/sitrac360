@@ -297,7 +297,7 @@ El repositorio conserva los nombres internos originales `sitrac_*` para evitar r
 6. Desde `sitrac-frontend` ejecuta `npm ci` y `npm start`. Abre `http://localhost:4200`.
 7. Usa `scripts/windows/Test-SITRAC360.ps1` para revisar conectividad y `Stop-SITRAC360.ps1` para detener procesos creados por el script.
 
-**Requisito IBM:** El chat real solo funcionará cuando insertes los identificadores auténticos del Web Chat de IBM en `public/config/watson-assistant.json` y configures las acciones. La exportación JSON académica debe descargarse desde IBM; el archivo de configuración y el CSV no lo sustituyen.
+**Estado IBM (16/12/2026):** El agente SITRAC 360 está publicado en IBM watsonx Orchestrate y su chat se integra con Angular desde `sitrac-frontend/public/config/watson-orchestrate.json`. El archivo `watson-assistant.json` es la configuración legada y no se utiliza para la integración actual. El agente se probó conversando desde Angular, aunque faltan validar por completo la localización del chat a español y el entregable académico `action-skill.json` del antiguo Assistant Builder. **Nunca subir claves API privadas a Git.**
 
 **Pruebas pendientes en el equipo de exposición:** ciclo integral con MySQL, RabbitMQ y respuestas reales de Watson. Un CI aprobado no certifica por sí mismo la integración completa.
 
@@ -306,3 +306,10 @@ Consulta:
 - [Plan de pruebas](docs/PLAN_PRUEBAS_CIERRE.md)
 - [Manual Windows sin Docker](docs/MANUAL_WINDOWS_SIN_DOCKER.md)
 - [Acciones de Watson](docs/WATSON_CATALOGO_ACCIONES.md)
+
+
+### Trabajo en otra computadora y colaboración del equipo
+
+- **Repositorio oficial:** https://github.com/yankardev/sitrac360 (rama `master`, público).
+- **Guía paso a paso de clonación, instalación, sincronización, respaldo de datos, RabbitMQ e IBM:** [Cómo continuar en otra PC](docs/COMO_CONTINUAR_EN_OTRA_PC.md).
+- El código en GitHub no equivale a una copia de las bases MySQL locales ni a un respaldo de credenciales y configuraciones del servicio IBM Cloud.
