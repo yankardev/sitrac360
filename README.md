@@ -182,6 +182,8 @@ Los servicios Java se comprueban por Actuator; MySQL ejecuta una consulta real y
 
 **No mezcles el modo Docker con procesos Java/RabbitMQ locales.** Mantén libres 8080–8087, 8090–8091, 8761, 4200, 5672, 15672 y 3307. Docker publica MySQL en 3307 para evitar ocupar el MySQL nativo (3306).
 
+**Si existia otra instalacion:** los contenedores nuevos usan los nombres propios del proyecto Compose (por ejemplo, `sitrac360-mysql-1`), no nombres globales `sitrac-*`. Comprueba las instalaciones anteriores con `docker compose ls -a` y `docker ps -a`; detén únicamente los contenedores SITRAC antiguos que ocupen los puertos antes del arranque. No es necesario borrarlos ni eliminar volúmenes. Si se han construido las imágenes de esta versión, usa `docker compose up -d --no-build --wait --wait-timeout 300`. Para consultar un contenedor por servicio, usa `docker compose logs mysql` o `docker compose exec mysql ...`. El volumen de la base de datos pertenece al proyecto Compose; dos proyectos pueden tener datos diferentes. No se migran automáticamente los datos antiguos.
+
 Para claves propias de una instalacion Docker nueva, copia `.env.example` a `.env` y sustituye los valores de ejemplo **antes del primer arranque**. El entorno integrado tiene valores exclusivamente de demostracion; no los uses en produccion. `.env` esta excluido de Git y de la imagen Docker. Conserva tus claves si ya existe un volumen MySQL: cambiar una variable no cambia la clave de una base inicializada.
 
 En Windows también se puede ejecutar:
