@@ -16,13 +16,21 @@ x-common-env: &common-env
   EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
   EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
 
+x-spring-health: &spring-health
+  test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:$SERVER_PORT/actuator/health >/dev/null"]
+  interval: 5s
+  timeout: 5s
+  retries: 40
+  start_period: 20s
+
 x-service: &service
+  healthcheck: *spring-health
   restart: unless-stopped
   depends_on:
     mysql:
       condition: service_healthy
     eureka-server:
-      condition: service_started
+      condition: service_healthy
 
 services:
   mysql:
@@ -37,8 +45,9 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./database/sitrac_demo_exposicion.sql:/docker-entrypoint-initdb.d/01-sitrac_demo_exposicion.sql:ro
+      - ./database/sitrac_esquemas.sql:/docker-entrypoint-initdb.d/03-sitrac_esquemas.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$MYSQL_ROOT_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -uroot -e \"SELECT 1\" >/dev/null 2>&1"]
       interval: 5s
       timeout: 5s
       retries: 40
@@ -70,6 +79,9 @@ services:
     image: sitrac/eureka-server
     container_name: sitrac-eureka-server
     restart: unless-stopped
+    environment:
+      SERVER_PORT: 8761
+    healthcheck: *spring-health
     ports:
       - "8761:8761"
 
@@ -84,9 +96,12 @@ services:
     ports:
       - "8080:8080"
     environment:
+      SERVER_PORT: 8080
       EUREKA_URL: http://eureka-server:8761/eureka/
+    healthcheck: *spring-health
     depends_on:
-      - eureka-server
+      eureka-server:
+        condition: service_healthy
 
   auth-service:
     <<: *service
@@ -99,6 +114,7 @@ services:
     ports:
       - "8081:8081"
     environment:
+      SERVER_PORT: 8081
       <<: *common-env
       MYSQL_URL: "jdbc:mysql://mysql:3306/sitrac_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima"
 
@@ -113,6 +129,7 @@ services:
     ports:
       - "8082:8082"
     environment:
+      SERVER_PORT: 8082
       <<: *common-env
       MYSQL_CLIENTE_URL: "jdbc:mysql://mysql:3306/sitrac_clientes?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima"
 
@@ -127,6 +144,7 @@ services:
     ports:
       - "8083:8083"
     environment:
+      SERVER_PORT: 8083
       <<: *common-env
       MYSQL_PEDIDO_URL: "jdbc:mysql://mysql:3306/sitrac_pedidos?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima"
       CLIENTE_SERVICE_URL: http://cliente-service:8082
@@ -142,6 +160,7 @@ services:
     ports:
       - "8084:8084"
     environment:
+      SERVER_PORT: 8084
       <<: *common-env
       MYSQL_CONDUCTOR_URL: "jdbc:mysql://mysql:3306/sitrac_conductores?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima"
 
@@ -156,6 +175,7 @@ services:
     ports:
       - "8085:8085"
     environment:
+      SERVER_PORT: 8085
       <<: *common-env
       MYSQL_FLOTA_URL: "jdbc:mysql://mysql:3306/sitrac_flota?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima"
 
@@ -167,11 +187,16 @@ services:
     image: sitrac/programacion-service
     container_name: sitrac-programacion-service
     restart: unless-stopped
+    healthcheck: *spring-health
     ports:
       - "8086:8086"
     environment:
+      SERVER_PORT: 8086
       <<: *common-env
       MYSQL_PROGRAMACION_URL: "jdbc:mysql://mysql:3306/sitrac_programaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima"
+      PEDIDO_SERVICE_URL: http://pedido-service:8083
+      CONDUCTOR_SERVICE_URL: http://conductor-service:8084
+      FLOTA_SERVICE_URL: http://flota-service:8085
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-sitrac}
@@ -182,7 +207,13 @@ services:
       rabbitmq:
         condition: service_healthy
       eureka-server:
-        condition: service_started
+        condition: service_healthy
+      pedido-service:
+        condition: service_healthy
+      conductor-service:
+        condition: service_healthy
+      flota-service:
+        condition: service_healthy
 
   viaje-service:
     build:
@@ -192,9 +223,11 @@ services:
     image: sitrac/viaje-service
     container_name: sitrac-viaje-service
     restart: unless-stopped
+    healthcheck: *spring-health
     ports:
       - "8087:8087"
     environment:
+      SERVER_PORT: 8087
       <<: *common-env
       MYSQL_VIAJE_URL: "jdbc:mysql://mysql:3306/sitrac_viajes?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima"
       PROGRAMACION_SERVICE_URL: http://programacion-service:8086
@@ -208,7 +241,9 @@ services:
       rabbitmq:
         condition: service_healthy
       eureka-server:
-        condition: service_started
+        condition: service_healthy
+      programacion-service:
+        condition: service_healthy
 
   combustible-service:
     build:
@@ -218,9 +253,11 @@ services:
     image: sitrac/combustible-service
     container_name: sitrac-combustible-service
     restart: unless-stopped
+    healthcheck: *spring-health
     ports:
       - "8090:8090"
     environment:
+      SERVER_PORT: 8090
       <<: *common-env
       MYSQL_COMBUSTIBLE_URL: "jdbc:mysql://mysql:3306/sitrac_combustible?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima"
       PROGRAMACION_SERVICE_URL: http://programacion-service:8086
@@ -234,9 +271,9 @@ services:
       rabbitmq:
         condition: service_healthy
       eureka-server:
-        condition: service_started
+        condition: service_healthy
       programacion-service:
-        condition: service_started
+        condition: service_healthy
 
   notification-service:
     build:
@@ -246,9 +283,11 @@ services:
     image: sitrac/notification-service
     container_name: sitrac-notification-service
     restart: unless-stopped
+    healthcheck: *spring-health
     ports:
       - "8091:8091"
     environment:
+      SERVER_PORT: 8091
       MYSQL_NOTIFICATION_URL: "jdbc:mysql://mysql:3306/sitrac_notificaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima"
       MYSQL_USER: root
       MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD:-sitrac}
@@ -269,15 +308,15 @@ services:
       rabbitmq:
         condition: service_healthy
       eureka-server:
-        condition: service_started
+        condition: service_healthy
       programacion-service:
-        condition: service_started
+        condition: service_healthy
       pedido-service:
-        condition: service_started
+        condition: service_healthy
       cliente-service:
-        condition: service_started
+        condition: service_healthy
       conductor-service:
-        condition: service_started
+        condition: service_healthy
 
   frontend:
     build: ./sitrac-frontend
@@ -286,8 +325,15 @@ services:
     restart: unless-stopped
     ports:
       - "4200:4200"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4200/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
     depends_on:
-      - api-gateway
+      api-gateway:
+        condition: service_healthy
 
 volumes:
   mysql-data:

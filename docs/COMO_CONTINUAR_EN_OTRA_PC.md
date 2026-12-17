@@ -34,7 +34,7 @@ Si el trabajo de otro miembro ya modificó el remoto, primero resolver posibles 
 
 ## 2. Clonar en la otra PC
 
-Instalar Git, JDK 21, Node.js + npm compatible con Angular 22, MySQL y RabbitMQ.
+Instalar Git. Para el modo recomendado, instala Docker Desktop y actívalo en modo contenedores Linux. Solo si prefieres el modo nativo, instala JDK 21, Node 24, MySQL 8.4 y RabbitMQ.
 En PowerShell:
 
 ```powershell
@@ -45,7 +45,9 @@ git switch master
 git pull --ff-only origin master
 ```
 
-Para ejecutar Angular:
+**Opcion recomendada — Docker:** desde la raiz ejecuta `.\run-all.bat` o `docker compose up -d --build --wait --wait-timeout 300`. Inicia backend, frontend, MySQL y RabbitMQ con los datos demo del repositorio. No inicia tu base local ni copia tus datos reales. No mezcles Docker con el modo nativo.
+
+Para ejecutar Angular en modo nativo:
 
 ```powershell
 cd .\sitrac-frontend
@@ -58,9 +60,9 @@ Acceso local: `http://localhost:4200`. El frontend necesita el backend en 8080 p
 ## 3. Iniciar backend sin Docker (Windows)
 
 1. Comprobar que MySQL nativo responde en `localhost:3306` y RabbitMQ en `localhost:5672`.
-2. Configurar **en la terminal** `MYSQL_USER`, `MYSQL_PASSWORD`, `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD`. El usuario RabbitMQ debe existir en esa PC y tener permisos sobre `/`.
-3. Si el JDK 21 no está en `C:\Program Files\Java\jdk-21`, establecer `JAVA_HOME` con su ruta.
-4. Desde la raíz:
+2. Prepara los esquemas con `database/sitrac_esquemas.sql` (no elimina datos) y un usuario con permisos sobre ellos. El usuario RabbitMQ debe existir en esa PC y tener permisos sobre `/`.
+3. Configura `JAVA_HOME` con la ruta de JDK 21 si no lo detecta automaticamente.
+4. Desde la raiz ejecuta lo siguiente: el script solicita las credenciales que falten y espera a que cada servicio tenga salud UP.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\windows\Start-SITRAC360.ps1 -Perfil Completo

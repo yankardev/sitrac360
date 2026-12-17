@@ -169,22 +169,37 @@ Al iniciar el sistema, `auth-service` crea estos usuarios si no existen:
 
 ## Ejecución con Docker
 
-Requisito: Docker Desktop iniciado.
+**Recomendado para una PC nueva:** basta con Git y Docker Desktop en modo contenedores Linux. Docker aporta Java 21, Node, MySQL y RabbitMQ; no necesitas instalarlos por separado.
+
+Desde la raiz del repositorio, con Docker iniciado:
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build --wait --wait-timeout 300
 ```
+
+En una primera instalacion la descarga y compilacion pueden tardar varios minutos.
+Los servicios Java se comprueban por Actuator; MySQL ejecuta una consulta real y RabbitMQ verifica su estado.
+
+**No mezcles el modo Docker con procesos Java/RabbitMQ locales.** Mantén libres 8080–8087, 8090–8091, 8761, 4200, 5672, 15672 y 3307. Docker publica MySQL en 3307 para evitar ocupar el MySQL nativo (3306).
+
+Para claves propias de una instalacion Docker nueva, copia `.env.example` a `.env` y sustituye los valores de ejemplo **antes del primer arranque**. El entorno integrado tiene valores exclusivamente de demostracion; no los uses en produccion. `.env` esta excluido de Git y de la imagen Docker. Conserva tus claves si ya existe un volumen MySQL: cambiar una variable no cambia la clave de una base inicializada.
 
 En Windows también se puede ejecutar:
 
-```text
-run-all.bat
+```powershell
+.\run-all.bat
 ```
 
 Verificar contenedores:
 
 ```bash
 docker compose ps
+```
+
+En Windows, valida tambien HTTP, Eureka y frontend:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\Test-SITRAC360.ps1 -Perfil Completo -Modo Docker
 ```
 
 Accesos:
@@ -207,7 +222,7 @@ Detener el entorno:
 docker compose down
 ```
 
-Si se desea reconstruir también la base demo desde cero:
+**Advertencia:** solo si deseas borrar todos los datos del volumen Docker de demostracion y tienes un respaldo, puedes reconstruir la base desde cero:
 
 ```bash
 docker compose down -v
@@ -286,16 +301,16 @@ El repositorio conserva los nombres internos originales `sitrac_*` para evitar r
 
 ### Ejecución en Windows sin Docker
 
-1. Usa Java **21** desde IntelliJ y PowerShell.
-2. Asegura MySQL en `localhost:3306` y, para operaciones extendidas, RabbitMQ en `localhost:5672`.
-3. Configura `MYSQL_USER` y `MYSQL_PASSWORD` en las variables de entorno de la terminal, sin subir secretos a Git.
-4. Abre una terminal en la raíz del proyecto y ejecuta:
+1. Instala Java **21**, Node 24, MySQL 8.4 y RabbitMQ; el Maven Wrapper ya esta incluido.
+2. Asegura MySQL en `localhost:3306` y RabbitMQ en `localhost:5672`. Un administrador puede ejecutar `database/sitrac_esquemas.sql` para crear los esquemas sin borrar datos; el usuario de aplicacion necesita permisos sobre esas bases.
+3. Abre PowerShell en la raiz del proyecto y ejecuta:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\scripts\windows\Start-SITRAC360.ps1 -Perfil Base
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\Start-SITRAC360.ps1 -Perfil Completo
    ```
-5. Para el flujo operativo completo inicia `-Perfil Operaciones` o `-Perfil Completo`, según los microservicios necesarios.
-6. Desde `sitrac-frontend` ejecuta `npm ci` y `npm start`. Abre `http://localhost:4200`.
-7. Usa `scripts/windows/Test-SITRAC360.ps1` para revisar conectividad y `Stop-SITRAC360.ps1` para detener procesos creados por el script.
+   El script reconstruye limpiamente los módulos pendientes (evita reutilizar JARs obsoletos), comprueba que contengan Actuator, detecta JDK 21 y solicita las credenciales que falten sin mostrarlas o escribirlas en el repositorio, las comparte con todos los procesos y espera a que cada servicio tenga salud UP. Si falla, revisa los logs en `.sitrac-local/`. Usa `-Perfil Base` o `-Perfil Operaciones` para iniciar solo un subconjunto.
+4. En otra terminal, desde `sitrac-frontend` ejecuta `npm ci` y `npm start`. Abre `http://localhost:4200`.
+5. Verifica: `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\Test-SITRAC360.ps1 -Perfil Completo -IncluirFrontend`.
+6. Usa `Stop-SITRAC360.ps1` para detener solo los procesos registrados por el script. No ejecutes `spring-boot:run` sobre el POM padre: para un servicio individual usa `.\mvnw.cmd -pl combustible-service spring-boot:run` en una terminal con las variables correctas.
 
 **Estado IBM (16/12/2026):** El agente SITRAC 360 está publicado en IBM watsonx Orchestrate y su chat se integra con Angular desde `sitrac-frontend/public/config/watson-orchestrate.json`. El archivo `watson-assistant.json` es la configuración legada y no se utiliza para la integración actual. El agente se probó conversando desde Angular, aunque faltan validar por completo la localización del chat a español y el entregable académico `action-skill.json` del antiguo Assistant Builder. **Nunca subir claves API privadas a Git.**
 
