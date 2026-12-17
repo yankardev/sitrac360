@@ -178,6 +178,7 @@ docker compose up -d --build --wait --wait-timeout 300
 ```
 
 En una primera instalacion la descarga y compilacion pueden tardar varios minutos.
+El frontend Docker se compila y sirve con Nginx, que dirige `/api/` al Gateway interno `api-gateway:8080` y sirve la configuracion publica de IBM. Si solo cambia Angular, actualiza con `docker compose up -d --build --no-deps frontend` sin reconstruir los microservicios.
 Los servicios Java se comprueban por Actuator; MySQL ejecuta una consulta real y RabbitMQ verifica su estado.
 
 **No mezcles el modo Docker con procesos Java/RabbitMQ locales.** Mantén libres 8081–8088, 8090–8091, 8761, 4200, 5672, 15672 y 3307. Docker publica el Gateway en 8088 para evitar el puerto habitual 8080 de Windows; su puerto interno permanece en 8080. Docker publica MySQL en 3307 para evitar ocupar el MySQL nativo (3306).

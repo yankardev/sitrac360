@@ -79,6 +79,36 @@ jobs:
       - name: Build Angular
         run: npm run build
 
+      - name: Verificar el proxy real del frontend Docker
+        run: |
+          docker build -t sitrac-frontend-ci .
+          docker network create sitrac-proxy-ci
+          docker run -d --name gateway-mock --network sitrac-proxy-ci --network-alias api-gateway node:24-alpine node -e '
+            require("http").createServer((req, res) => {
+              let body = "";
+              req.on("data", chunk => body += chunk);
+              req.on("end", () => {
+                if (req.method !== "POST" || req.url !== "/api/auth/login" || JSON.parse(body).username !== "prueba") {
+                  res.writeHead(400).end(); return;
+                }
+                res.writeHead(200, {"Content-Type":"application/json"});
+                res.end(JSON.stringify({ok: true}));
+              });
+            }).listen(8080, "0.0.0.0");'
+          docker run -d --name frontend-proxy-ci --network sitrac-proxy-ci -p 127.0.0.1:4200:4200 sitrac-frontend-ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4200/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4200/config/watson-orchestrate.json | python3 -c 'import json,sys; assert json.load(sys.stdin)["chatOptions"]["agentId"]'
+          curl -fsS http://127.0.0.1:4200/asistente | grep -q '<app-root>'
+          curl -fsS --retry 3 -H 'Content-Type: application/json' -d '{"username":"prueba"}' http://127.0.0.1:4200/api/auth/login | python3 -c 'import json,sys; assert json.load(sys.stdin)["ok"] is True'
+      - name: Limpiar contenedores de prueba
+        if: always()
+        run: |
+          docker rm -f frontend-proxy-ci gateway-mock || true
+          docker network rm sitrac-proxy-ci || true
+
   powershell:
     runs-on: windows-latest
     steps:
@@ -115,6 +145,9 @@ jobs:
             curl -fsS "http://127.0.0.1:$port/actuator/health" | python3 -c 'import json,sys; assert json.load(sys.stdin)["status"]=="UP"'
           done
           curl -fsS http://127.0.0.1:4200/ -o /dev/null
+          for port in 8081 8088 4200; do
+            curl -fsS --max-time 20 -H 'Content-Type: application/json' -d '{"username":"admin.sitrac","password":"Admin123*"}' "http://127.0.0.1:$port/api/auth/login" | python3 -c 'import json,sys; assert json.load(sys.stdin)["rol"]=="ADMIN"'
+          done
       - name: Estado de contenedores
         if: always()
         run: docker compose ps -a
