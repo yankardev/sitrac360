@@ -32,6 +32,9 @@ for name, port in ports.items():
     env = services[name]["environment"]
     require(str(env.get("SERVER_PORT")) == str(port), f"Puerto HTTP incorrecto: {name}")
     require(bool(services[name].get("healthcheck", {}).get("test")), f"Falta healthcheck: {name}")
+    health_command = " ".join(services[name]["healthcheck"]["test"])
+    require("$SERVER_PORT/actuator/health" in health_command,
+            f"Healthcheck debe expandir SERVER_PORT dentro del contenedor: {name}")
     if name in db_urls:
         require(env.get(db_urls[name], "").startswith("jdbc:mysql://mysql:3306/"), f"URL MySQL incorrecta: {name}")
         require(env.get("MYSQL_PASSWORD") == mysql_password, f"Clave MySQL inconsistente: {name}")
@@ -57,4 +60,7 @@ for name, values in {
         require(services[name]["environment"].get(key) == value, f"URL interna incorrecta: {name}/{key}")
 for name in ("mysql", "rabbitmq", "frontend"):
     require(bool(services[name].get("healthcheck", {}).get("test")), f"Falta healthcheck: {name}")
-print("OK: 11 servicios Spring, infraestructura, frontend, credenciales y URLs internas coherentes.")
+mysql_health = " ".join(services["mysql"]["healthcheck"]["test"])
+require("$MYSQL_ROOT_PASSWORD" in mysql_health,
+        "Healthcheck MySQL debe expandir MYSQL_ROOT_PASSWORD dentro del contenedor.")
+print("OK: 11 servicios Spring, infraestructura, frontend, credenciales, healthchecks y URLs internas coherentes.")
