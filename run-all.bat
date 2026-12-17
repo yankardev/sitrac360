@@ -25,17 +25,18 @@ if errorlevel 1 (
 )
 
 echo Construyendo e iniciando SITRAC...
-docker compose up -d --build
+docker compose up -d --build --wait --wait-timeout 300
 if errorlevel 1 (
   echo.
-  echo [ERROR] No se pudo iniciar SITRAC. Revisa: docker compose logs
+  echo [ERROR] SITRAC no alcanzo el estado sano. Revisa: docker compose ps
+  echo Para identificar el servicio: docker compose logs --tail=100
   pause
   exit /b 1
 )
 
 echo.
 echo =============================================
-echo SITRAC iniciado correctamente
+echo SITRAC contenedores sanos; verificando Eureka y HTTP
 echo =============================================
 echo Frontend:          http://localhost:4200
 echo API Gateway:       http://localhost:8080
@@ -43,6 +44,12 @@ echo Eureka:            http://localhost:8761
 echo RabbitMQ:          http://localhost:15672
 echo MySQL:             localhost:3307
 echo.
+powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\windows\Test-SITRAC360.ps1" -Perfil Completo -Modo Docker
+if errorlevel 1 (
+  echo [ERROR] La verificacion de SITRAC no fue satisfactoria. Revise el reporte.
+  pause
+  exit /b 1
+)
 echo Credenciales demo:
 echo   admin.sitrac / Admin123*
 echo   operador.sitrac / Operador123*

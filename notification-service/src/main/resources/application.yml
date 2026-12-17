@@ -7,7 +7,7 @@ spring:
   datasource:
     url: ${MYSQL_NOTIFICATION_URL:jdbc:mysql://localhost:3306/sitrac_notificaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima}
     username: ${MYSQL_USER:root}
-    password: ${MYSQL_PASSWORD:sitrac}
+    password: ${MYSQL_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: update
@@ -42,6 +42,9 @@ sitrac:
     from: ${MAIL_FROM:${MAIL_USERNAME:}}
 
 management:
+  health:
+    mail:
+      enabled: ${SITRAC_MAIL_ENABLED:false}
   endpoints:
     web:
       exposure:

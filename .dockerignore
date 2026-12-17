@@ -5,3 +5,10 @@ sitrac-frontend
 docs
 *.md
 !README.md
+.sitrac-local
+**/.sitrac-local
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.log

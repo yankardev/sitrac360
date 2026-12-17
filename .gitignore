@@ -34,3 +34,7 @@ build/
 
 # Configuracion y evidencias locales (sin secretos en Git)
 .sitrac-local/
+.env
+.env.*
+!.env.example
+*.log
