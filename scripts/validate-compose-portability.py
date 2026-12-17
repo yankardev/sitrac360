@@ -22,6 +22,10 @@ ports = {
     "flota-service": 8085, "programacion-service": 8086, "viaje-service": 8087,
     "combustible-service": 8090, "notification-service": 8091,
 }
+gateway_ports = services["api-gateway"].get("ports", [])
+require(any(str(port.get("target")) == "8080" and str(port.get("published")) == "8088"
+            for port in gateway_ports),
+        "Gateway debe publicar 8088 en el host y conservar 8080 dentro de Docker.")
 db_urls = {
     "auth-service": "MYSQL_URL", "cliente-service": "MYSQL_CLIENTE_URL",
     "pedido-service": "MYSQL_PEDIDO_URL", "conductor-service": "MYSQL_CONDUCTOR_URL",

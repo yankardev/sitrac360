@@ -39,7 +39,7 @@ echo =============================================
 echo SITRAC contenedores sanos; verificando Eureka y HTTP
 echo =============================================
 echo Frontend:          http://localhost:4200
-echo API Gateway:       http://localhost:8080
+echo API Gateway:       http://localhost:8088
 echo Eureka:            http://localhost:8761
 echo RabbitMQ:          http://localhost:15672
 echo MySQL:             localhost:3307

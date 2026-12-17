@@ -111,7 +111,7 @@ jobs:
         run: docker compose up -d --build --wait --wait-timeout 300
       - name: Verificar aplicaciones Spring y frontend
         run: |
-          for port in 8761 8080 8081 8082 8083 8084 8085 8086 8087 8090 8091; do
+          for port in 8761 8088 8081 8082 8083 8084 8085 8086 8087 8090 8091; do
             curl -fsS "http://127.0.0.1:$port/actuator/health" | python3 -c 'import json,sys; assert json.load(sys.stdin)["status"]=="UP"'
           done
           curl -fsS http://127.0.0.1:4200/ -o /dev/null

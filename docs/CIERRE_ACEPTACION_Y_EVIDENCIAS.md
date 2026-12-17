@@ -39,7 +39,8 @@ Archivo generado por la primera prueba: `notification-service/target/evidencias/
 Desde PowerShell 5.1, seleccionar un cliente activo de prueba que ya exista. Obtener su ID desde la interfaz Clientes.
 
 ```powershell
-$base = 'http://localhost:8080/api/pedidos'
+# Docker: localhost:8088; ejecucion nativa Windows: localhost:8080
+$base = 'http://localhost:8088/api/pedidos'
 $clienteId = [long](Read-Host 'ID de cliente activo FICTICIO')
 $marca = 'NEG-01-' + (Get-Date -Format 'yyyyMMddHHmmss')
 $pedido = @{
