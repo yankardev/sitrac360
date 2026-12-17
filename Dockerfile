@@ -20,6 +20,8 @@ COPY . .
 RUN mvn -B -q -DskipTests package
 
 FROM eclipse-temurin:21-jre
+# curl permite comprobar la salud HTTP de cada servicio (no solo el proceso).
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 ARG SERVICE
 WORKDIR /app
 COPY --from=build /workspace/${SERVICE}/target/${SERVICE}-*.jar app.jar

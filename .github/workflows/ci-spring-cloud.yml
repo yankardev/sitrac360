@@ -2,6 +2,11 @@ name: SITRAC 360 CI
 
 on:
   workflow_dispatch:
+    inputs:
+      compose_smoke:
+        description: 'Ejecutar tambien el arranque real de Docker (puede tardar varios minutos)'
+        type: boolean
+        default: false
   push:
     branches:
       - master
@@ -37,7 +42,9 @@ jobs:
           if-no-files-found: warn
 
       - name: Validate Docker Compose
-        run: docker compose config -q
+        run: |
+          docker compose config -q
+          python3 scripts/validate-compose-portability.py
 
   frontend:
     runs-on: ubuntu-latest
@@ -82,3 +89,27 @@ jobs:
             }
             Write-Host "OK $($file.Name)"
           }
+
+  compose-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.compose_smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arrancar entorno integrado con healthchecks
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Verificar aplicaciones Spring y frontend
+        run: |
+          for port in 8761 8080 8081 8082 8083 8084 8085 8086 8087 8090 8091; do
+            curl -fsS "http://127.0.0.1:$port/actuator/health" | python3 -c 'import json,sys; assert json.load(sys.stdin)["status"]=="UP"'
+          done
+          curl -fsS http://127.0.0.1:4200/ -o /dev/null
+      - name: Estado de contenedores
+        if: always()
+        run: docker compose ps -a
+      - name: Logs de diagnostico
+        if: failure()
+        run: docker compose logs --tail=100
+      - name: Detener entorno de CI
+        if: always()
+        run: docker compose down
