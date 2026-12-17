@@ -34,7 +34,7 @@ Componentes de infraestructura:
 
 | Componente | Puerto |
 |---|---:|
-| API Gateway | 8080 |
+| API Gateway | 8080 local / 8088 host Docker (8080 contenedor) |
 | Eureka Server | 8761 |
 | RabbitMQ | 5672 |
 | RabbitMQ Management | 15672 |
@@ -180,7 +180,7 @@ docker compose up -d --build --wait --wait-timeout 300
 En una primera instalacion la descarga y compilacion pueden tardar varios minutos.
 Los servicios Java se comprueban por Actuator; MySQL ejecuta una consulta real y RabbitMQ verifica su estado.
 
-**No mezcles el modo Docker con procesos Java/RabbitMQ locales.** Mantén libres 8080–8087, 8090–8091, 8761, 4200, 5672, 15672 y 3307. Docker publica MySQL en 3307 para evitar ocupar el MySQL nativo (3306).
+**No mezcles el modo Docker con procesos Java/RabbitMQ locales.** Mantén libres 8081–8088, 8090–8091, 8761, 4200, 5672, 15672 y 3307. Docker publica el Gateway en 8088 para evitar el puerto habitual 8080 de Windows; su puerto interno permanece en 8080. Docker publica MySQL en 3307 para evitar ocupar el MySQL nativo (3306).
 
 **Si existia otra instalacion:** los contenedores nuevos usan los nombres propios del proyecto Compose (por ejemplo, `sitrac360-mysql-1`), no nombres globales `sitrac-*`. Comprueba las instalaciones anteriores con `docker compose ls -a` y `docker ps -a`; detén únicamente los contenedores SITRAC antiguos que ocupen los puertos antes del arranque. No es necesario borrarlos ni eliminar volúmenes. Si se han construido las imágenes de esta versión, usa `docker compose up -d --no-build --wait --wait-timeout 300`. Para consultar un contenedor por servicio, usa `docker compose logs mysql` o `docker compose exec mysql ...`. El volumen de la base de datos pertenece al proyecto Compose; dos proyectos pueden tener datos diferentes. No se migran automáticamente los datos antiguos.
 
@@ -207,7 +207,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\Test-SITRA
 Accesos:
 
 - SITRAC: `http://localhost:4200`
-- API Gateway: `http://localhost:8080`
+- API Gateway: `http://localhost:8088` (Docker; 8080 sin Docker)
 - Eureka: `http://localhost:8761`
 - RabbitMQ: `http://localhost:15672`
 

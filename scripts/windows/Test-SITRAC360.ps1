@@ -8,13 +8,14 @@ $root=(Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $state=Join-Path $root '.sitrac-local'
 New-Item -Path $state -ItemType Directory -Force|Out-Null
 $mysqlPort=if($Modo -eq 'Docker'){3307}else{3306}
+$gatewayPort=if($Modo -eq 'Docker'){8088}else{8080}
 $services=@(
  @{Name='MySQL';Port=$mysqlPort;Tipo='Infra'},
  @{Name='Eureka';Port=8761;Tipo='Spring'},
  @{Name='Auth';Port=8081;Tipo='Spring';App='auth-service'},
  @{Name='Clientes';Port=8082;Tipo='Spring';App='cliente-service'},
  @{Name='Pedidos';Port=8083;Tipo='Spring';App='pedido-service'},
- @{Name='Gateway';Port=8080;Tipo='Spring';App='api-gateway'}
+ @{Name='Gateway';Port=$gatewayPort;Tipo='Spring';App='api-gateway'}
 )
 if($Perfil -in @('Operaciones','Completo')){
  $services+=@(

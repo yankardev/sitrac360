@@ -5,7 +5,7 @@
 #   docker compose up -d --build
 #
 # Frontend:          http://localhost:4200
-# API Gateway:       http://localhost:8080
+# API Gateway:       http://localhost:8088
 # Eureka Dashboard:  http://localhost:8761
 # RabbitMQ Admin:    http://localhost:15672
 # MySQL:             localhost:3307
@@ -90,7 +90,7 @@ services:
     image: sitrac/api-gateway
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "8088:8080"
     environment:
       SERVER_PORT: 8080
       EUREKA_URL: http://eureka-server:8761/eureka/
