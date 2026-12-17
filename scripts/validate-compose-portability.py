@@ -11,6 +11,11 @@ result = subprocess.run(
     check=True, capture_output=True, text=True,
 )
 services = json.loads(result.stdout)["services"]
+# Los nombres son generados por Compose a partir del proyecto y el servicio.
+# Evita conflictos con contenedores de una instalacion anterior.
+for service, config in services.items():
+    require(not config.get("container_name"), f"Nombre global fijo no permitido: {service}")
+
 ports = {
     "eureka-server": 8761, "api-gateway": 8080, "auth-service": 8081,
     "cliente-service": 8082, "pedido-service": 8083, "conductor-service": 8084,
