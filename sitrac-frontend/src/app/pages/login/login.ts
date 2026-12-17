@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TimeoutError, finalize, timeout } from 'rxjs';
 
 import { AuthService } from '../../core/services/auth.service';
 
@@ -18,8 +19,8 @@ export class Login implements OnInit {
   username = '';
   password = '';
   recordar = false;
-  cargando = false;
-  error = '';
+  readonly cargando = signal(false);
+  readonly error = signal('');
 
   ngOnInit(): void {
     if (this.authService.estaAutenticado()) {
@@ -28,13 +29,14 @@ export class Login implements OnInit {
   }
 
   ingresar(): void {
+    if (this.cargando()) return;
     if (!this.username.trim() || !this.password) {
-      this.error = 'Ingresa tu usuario y contraseña.';
+      this.error.set('Ingresa tu usuario y contraseña.');
       return;
     }
 
-    this.cargando = true;
-    this.error = '';
+    this.cargando.set(true);
+    this.error.set('');
 
     this.authService.login(
       {
@@ -42,22 +44,30 @@ export class Login implements OnInit {
         password: this.password
       },
       this.recordar
+    ).pipe(
+      timeout(20_000),
+      finalize(() => this.cargando.set(false))
     ).subscribe({
       next: () => {
-        this.cargando = false;
         this.router.navigateByUrl('/dashboard');
       },
-      error: error => {
-        this.error = this.obtenerMensajeError(error);
-        this.cargando = false;
-      }
+      error: error => this.error.set(this.obtenerMensajeError(error))
     });
   }
 
   private obtenerMensajeError(error: any): string {
+    if (error instanceof TimeoutError) {
+      return 'El servidor tardó demasiado en responder. Intenta nuevamente.';
+    }
+    if (error?.status === 404) {
+      return 'No se encontró la API de autenticación. Revisa la conexión con el Gateway.';
+    }
+    if ([0, 502, 503, 504].includes(error?.status)) {
+      return 'No hay conexión con el servicio de autenticación. Intenta nuevamente.';
+    }
     const respuesta = error?.error;
 
-    if (typeof respuesta === 'string' && respuesta.trim()) {
+    if (typeof respuesta === 'string' && respuesta.trim() && !respuesta.trim().startsWith('<')) {
       return respuesta;
     }
 

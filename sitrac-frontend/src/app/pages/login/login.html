@@ -93,9 +93,9 @@
         </p>
       </div>
 
-      <div class="login-error" *ngIf="error">
+      <div class="login-error" *ngIf="error()">
         <span>!</span>
-        {{ error }}
+        {{ error() }}
       </div>
 
       <form #loginForm="ngForm" (ngSubmit)="ingresar()">
@@ -160,18 +160,14 @@
             />
             <span>Recordarme</span>
           </label>
-
-          <span class="secure">
-            ● Credenciales verificadas
-          </span>
         </div>
 
         <button
           class="login-button"
           type="submit"
-          [disabled]="loginForm.invalid || cargando">
-          {{ cargando ? 'Validando acceso...' : 'Ingresar a SITRAC' }}
-          <span *ngIf="!cargando">→</span>
+          [disabled]="loginForm.invalid || cargando()">
+          {{ cargando() ? 'Validando acceso...' : 'Ingresar a SITRAC' }}
+          <span *ngIf="!cargando()">→</span>
         </button>
 
       </form>
