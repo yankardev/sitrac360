@@ -307,7 +307,7 @@ El repositorio conserva los nombres internos originales `sitrac_*` para evitar r
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\Start-SITRAC360.ps1 -Perfil Completo
    ```
-   El script detecta JDK 21, solicita las credenciales que falten sin mostrarlas o escribirlas en el repositorio, las comparte con todos los procesos y espera a que cada servicio tenga salud UP. Si falla, revisa los logs en `.sitrac-local/`. Usa `-Perfil Base` o `-Perfil Operaciones` para iniciar solo un subconjunto.
+   El script reconstruye limpiamente los módulos pendientes (evita reutilizar JARs obsoletos), comprueba que contengan Actuator, detecta JDK 21 y solicita las credenciales que falten sin mostrarlas o escribirlas en el repositorio, las comparte con todos los procesos y espera a que cada servicio tenga salud UP. Si falla, revisa los logs en `.sitrac-local/`. Usa `-Perfil Base` o `-Perfil Operaciones` para iniciar solo un subconjunto.
 4. En otra terminal, desde `sitrac-frontend` ejecuta `npm ci` y `npm start`. Abre `http://localhost:4200`.
 5. Verifica: `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\Test-SITRAC360.ps1 -Perfil Completo -IncluirFrontend`.
 6. Usa `Stop-SITRAC360.ps1` para detener solo los procesos registrados por el script. No ejecutes `spring-boot:run` sobre el POM padre: para un servicio individual usa `.\mvnw.cmd -pl combustible-service spring-boot:run` en una terminal con las variables correctas.

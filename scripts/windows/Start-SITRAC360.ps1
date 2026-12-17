@@ -98,6 +98,7 @@ if($Perfil -in @('Operaciones','Completo')){
 function Esperar-Salud($Modulo, $Proceso = $null) {
  $limite = (Get-Date).AddSeconds($TiempoEsperaSegundos)
  $uri = "http://127.0.0.1:$($Modulo.Port)/actuator/health"
+ $noEncontrado=0
  do {
    if ($Proceso -and $Proceso.HasExited) {
      throw ("{0} termino con codigo {1}. Revise {2} y {3}; si aparece Access denied, compruebe las credenciales de MySQL/RabbitMQ." -f $Modulo.Name,$Proceso.ExitCode,(Join-Path $state ($Modulo.Name+'.log')),(Join-Path $state ($Modulo.Name+'.err.log')))
@@ -108,21 +109,29 @@ function Esperar-Salud($Modulo, $Proceso = $null) {
        Write-Host ("SALUD UP: {0} :{1}" -f $Modulo.Name,$Modulo.Port) -ForegroundColor Green
        return
      }
-   } catch { }
+   } catch {
+     if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) {
+       $noEncontrado++
+     } else { $noEncontrado=0 }
+   }
+   if ($noEncontrado -ge 3) {
+     throw ("{0} responde HTTP 404 en /actuator/health. Detenga la instancia anterior, recompile con clean package y vuelva a iniciar; no se considera saludable." -f $Modulo.Name)
+   }
    Start-Sleep -Seconds 2
  } while ((Get-Date) -lt $limite)
  throw ("{0} no alcanzo salud UP en {1}s. Revise sus logs y que este ejecutando la version actual del proyecto." -f $Modulo.Name,$TiempoEsperaSegundos)
 }
 if(-not $OmitirCompilacion){
  # Windows puede bloquear un JAR cuando Java lo tiene abierto.
- # Solo compilar los modulos cuyos puertos NO estan escuchando.
+ # Reconstruir desde cero solo los modulos cuyos puertos NO estan escuchando.
+ # package sin clean puede reutilizar un JAR empaquetado antes de cambiar dependencias.
  $pending = @($modules | Where-Object { -not (PuertoActivo $_.Port) })
  if ($pending.Count -gt 0) {
    Push-Location $root
    try {
      $names=($pending|ForEach-Object{$_.Name}) -join ','
-     Write-Host ("Compilando modulos sin proceso activo: {0}" -f $names)
-     & (Join-Path $root 'mvnw.cmd') -pl $names -am -DskipTests package
+     Write-Host ("Recompilando desde cero modulos sin proceso activo: {0}" -f $names)
+     & (Join-Path $root 'mvnw.cmd') -pl $names -am -DskipTests clean package
      if($LASTEXITCODE -ne 0){throw 'La compilacion Maven fallo.'}
    }finally{Pop-Location}
  } else {
@@ -148,6 +157,57 @@ if (Test-Path $pidFile) {
       }
     }
   }
+}
+# Validar el artefacto real, incluso cuando se solicita -OmitirCompilacion.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+function Verificar-ActuatorJar([string]$RutaJar) {
+ $zip=[System.IO.Compression.ZipFile]::OpenRead($RutaJar)
+ try {
+   $present=@($zip.Entries | Where-Object { $_.FullName -match '^BOOT-INF/lib/spring-boot-actuator-[0-9].*\.jar
+  if (PuertoActivo $module.Port) {
+    $listener = Get-NetTCPConnection -LocalPort $module.Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $listener) {
+      throw ("Puerto {0} ocupado sin proceso identificado para {1}." -f $module.Port,$module.Name)
+    }
+    $ownerPid = [int]$listener.OwningProcess
+    $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$ownerPid" -ErrorAction SilentlyContinue
+    $trackedOwner = @($tracked | Where-Object {
+      $_.Name -eq $module.Name -and [int]$_.Port -eq [int]$module.Port -and [int]$_.Pid -eq $ownerPid
+    }).Count -gt 0
+    $jarDirectory = Join-Path (Join-Path $root $module.Name) 'target'
+    $javaOwner = $false
+    if ($owner -and $owner.Name -in @('java.exe','javaw.exe')) {
+      $javaOwner = ([string]$owner.CommandLine).Contains($jarDirectory)
+    }
+    if ($trackedOwner -or $javaOwner) {
+      Write-Warning ("Puerto {0} atendido por {1} (PID {2}); se omite inicio duplicado." -f $module.Port,$module.Name,$ownerPid)
+      Esperar-Salud $module
+      continue
+    }
+    $ownerName = if ($owner) { $owner.Name } else { 'proceso desconocido' }
+    throw ("CONFLICTO: puerto {0} de {1} ocupado por {2} PID {3}. Revise ese servicio antes de iniciar SITRAC." -f $module.Port,$module.Name,$ownerName,$ownerPid)
+  }
+  $target=Join-Path (Join-Path $root $module.Name) 'target'
+  $jar=Get-ChildItem $target -Filter '*.jar' -File -ErrorAction SilentlyContinue |
+       Where-Object{$_.Name -notlike '*-sources.jar'} |
+       Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  if(-not $jar){throw "JAR no encontrado para $($module.Name)."}
+  Verificar-ActuatorJar $jar.FullName
+  $p=Start-Process -FilePath $java -ArgumentList @('-jar',('"'+$jar.FullName+'"')) -WorkingDirectory $root -PassThru -RedirectStandardOutput (Join-Path $state ($module.Name+'.log')) -RedirectStandardError (Join-Path $state ($module.Name+'.err.log'))
+  $tracked = @($tracked | Where-Object { $_.Name -ne $module.Name })
+  $tracked += [pscustomobject]@{Name=$module.Name;Pid=$p.Id;Jar=$jar.FullName;Port=$module.Port}
+  Write-Host ("Iniciado {0} PID {1}" -f $module.Name,$p.Id)
+  # Registrar inmediatamente el PID, incluso si un servicio posterior falla.
+  $tracked | Export-Csv $pidFile -NoTypeInformation -Encoding UTF8
+  Esperar-Salud $module $p
+}
+$tracked | Export-Csv $pidFile -NoTypeInformation -Encoding UTF8
+Write-Host ("Procesos SITRAC registrados: {0}" -f $tracked.Count)
+Write-Host "Servicios seleccionados con salud UP. Revisar Eureka, logs en $state y ejecutar scripts\windows\Test-SITRAC360.ps1 -Perfil $Perfil."
+Write-Host 'Para Angular: cd sitrac-frontend; npm ci; npm start'
+ }).Count -gt 0
+   if (-not $present) { throw "El JAR no contiene Actuator: $RutaJar. Recompile con clean package antes de iniciar." }
+ } finally { $zip.Dispose() }
 }
 foreach($module in $modules){
   if (PuertoActivo $module.Port) {
