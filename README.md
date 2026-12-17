@@ -314,7 +314,9 @@ El repositorio conserva los nombres internos originales `sitrac_*` para evitar r
 
 **Estado IBM (16/12/2026):** El agente SITRAC 360 está publicado en IBM watsonx Orchestrate y su chat se integra con Angular desde `sitrac-frontend/public/config/watson-orchestrate.json`. El archivo `watson-assistant.json` es la configuración legada y no se utiliza para la integración actual. El agente se probó conversando desde Angular, aunque faltan validar por completo la localización del chat a español y el entregable académico `action-skill.json` del antiguo Assistant Builder. **Nunca subir claves API privadas a Git.**
 
-**Pruebas pendientes en el equipo de exposición:** ciclo integral con MySQL, RabbitMQ y respuestas reales de Watson. Un CI aprobado no certifica por sí mismo la integración completa.
+**Evidencias de la PC original (16/12/2026):** flujo integral de programación, combustible, viaje y eventos RabbitMQ probado, incluyendo 13/13 puertos y cinco GET HTTP 200. Chat IBM Live respondió desde Angular. Pendientes: negativas E2E, evaluación IBM y JSON académico, constancia de viaje real y revisión final de anexos. Un CI aprobado no certifica por sí mismo la integración completa.
+
+Consulta la [guía de cierre y pruebas de aceptación](docs/CIERRE_ACEPTACION_Y_EVIDENCIAS.md).
 
 Consulta:
 - [Plan y trazabilidad de Sprints](docs/PLAN_SPRINTS_CIERRE.md)

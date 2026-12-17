@@ -44,6 +44,14 @@ jobs:
           path: '**/target/surefire-reports/*.xml'
           if-no-files-found: warn
 
+      - name: Publicar constancia PDF de prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-constancia-pdf-ficticia
+          path: notification-service/target/evidencias/constancia-prueba-ficticia.pdf
+          if-no-files-found: warn
+
       - name: Validate Docker Compose
         run: |
           docker compose config -q
