@@ -17,7 +17,7 @@ x-common-env: &common-env
   EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
 
 x-spring-health: &spring-health
-  test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:$SERVER_PORT/actuator/health >/dev/null"]
+  test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:$$SERVER_PORT/actuator/health >/dev/null"]
   interval: 5s
   timeout: 5s
   retries: 40
@@ -47,7 +47,7 @@ services:
       - ./database/sitrac_demo_exposicion.sql:/docker-entrypoint-initdb.d/01-sitrac_demo_exposicion.sql:ro
       - ./database/sitrac_esquemas.sql:/docker-entrypoint-initdb.d/03-sitrac_esquemas.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=\"$MYSQL_ROOT_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -uroot -e \"SELECT 1\" >/dev/null 2>&1"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -uroot -e \"SELECT 1\" >/dev/null 2>&1"]
       interval: 5s
       timeout: 5s
       retries: 40
