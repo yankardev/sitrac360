@@ -163,49 +163,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 function Verificar-ActuatorJar([string]$RutaJar) {
  $zip=[System.IO.Compression.ZipFile]::OpenRead($RutaJar)
  try {
-   $present=@($zip.Entries | Where-Object { $_.FullName -match '^BOOT-INF/lib/spring-boot-actuator-[0-9].*\.jar
-  if (PuertoActivo $module.Port) {
-    $listener = Get-NetTCPConnection -LocalPort $module.Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $listener) {
-      throw ("Puerto {0} ocupado sin proceso identificado para {1}." -f $module.Port,$module.Name)
-    }
-    $ownerPid = [int]$listener.OwningProcess
-    $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$ownerPid" -ErrorAction SilentlyContinue
-    $trackedOwner = @($tracked | Where-Object {
-      $_.Name -eq $module.Name -and [int]$_.Port -eq [int]$module.Port -and [int]$_.Pid -eq $ownerPid
-    }).Count -gt 0
-    $jarDirectory = Join-Path (Join-Path $root $module.Name) 'target'
-    $javaOwner = $false
-    if ($owner -and $owner.Name -in @('java.exe','javaw.exe')) {
-      $javaOwner = ([string]$owner.CommandLine).Contains($jarDirectory)
-    }
-    if ($trackedOwner -or $javaOwner) {
-      Write-Warning ("Puerto {0} atendido por {1} (PID {2}); se omite inicio duplicado." -f $module.Port,$module.Name,$ownerPid)
-      Esperar-Salud $module
-      continue
-    }
-    $ownerName = if ($owner) { $owner.Name } else { 'proceso desconocido' }
-    throw ("CONFLICTO: puerto {0} de {1} ocupado por {2} PID {3}. Revise ese servicio antes de iniciar SITRAC." -f $module.Port,$module.Name,$ownerName,$ownerPid)
-  }
-  $target=Join-Path (Join-Path $root $module.Name) 'target'
-  $jar=Get-ChildItem $target -Filter '*.jar' -File -ErrorAction SilentlyContinue |
-       Where-Object{$_.Name -notlike '*-sources.jar'} |
-       Sort-Object LastWriteTime -Descending | Select-Object -First 1
-  if(-not $jar){throw "JAR no encontrado para $($module.Name)."}
-  Verificar-ActuatorJar $jar.FullName
-  $p=Start-Process -FilePath $java -ArgumentList @('-jar',('"'+$jar.FullName+'"')) -WorkingDirectory $root -PassThru -RedirectStandardOutput (Join-Path $state ($module.Name+'.log')) -RedirectStandardError (Join-Path $state ($module.Name+'.err.log'))
-  $tracked = @($tracked | Where-Object { $_.Name -ne $module.Name })
-  $tracked += [pscustomobject]@{Name=$module.Name;Pid=$p.Id;Jar=$jar.FullName;Port=$module.Port}
-  Write-Host ("Iniciado {0} PID {1}" -f $module.Name,$p.Id)
-  # Registrar inmediatamente el PID, incluso si un servicio posterior falla.
-  $tracked | Export-Csv $pidFile -NoTypeInformation -Encoding UTF8
-  Esperar-Salud $module $p
-}
-$tracked | Export-Csv $pidFile -NoTypeInformation -Encoding UTF8
-Write-Host ("Procesos SITRAC registrados: {0}" -f $tracked.Count)
-Write-Host "Servicios seleccionados con salud UP. Revisar Eureka, logs en $state y ejecutar scripts\windows\Test-SITRAC360.ps1 -Perfil $Perfil."
-Write-Host 'Para Angular: cd sitrac-frontend; npm ci; npm start'
- }).Count -gt 0
+   $present=@($zip.Entries | Where-Object { $_.FullName -match '^BOOT-INF/lib/spring-boot-actuator-[0-9].*\.jar$' }).Count -gt 0
    if (-not $present) { throw "El JAR no contiene Actuator: $RutaJar. Recompile con clean package antes de iniciar." }
  } finally { $zip.Dispose() }
 }
@@ -238,6 +196,7 @@ foreach($module in $modules){
        Where-Object{$_.Name -notlike '*-sources.jar'} |
        Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if(-not $jar){throw "JAR no encontrado para $($module.Name)."}
+  Verificar-ActuatorJar $jar.FullName
   $p=Start-Process -FilePath $java -ArgumentList @('-jar',('"'+$jar.FullName+'"')) -WorkingDirectory $root -PassThru -RedirectStandardOutput (Join-Path $state ($module.Name+'.log')) -RedirectStandardError (Join-Path $state ($module.Name+'.err.log'))
   $tracked = @($tracked | Where-Object { $_.Name -ne $module.Name })
   $tracked += [pscustomobject]@{Name=$module.Name;Pid=$p.Id;Jar=$jar.FullName;Port=$module.Port}
