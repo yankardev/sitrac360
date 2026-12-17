@@ -31,7 +31,10 @@ jobs:
 
       - name: Build backend
         run: |
-          mvn -B verify
+          mvn -B clean verify
+
+      - name: Verificar Actuator en los JAR empaquetados
+        run: python3 scripts/validate-actuator-jars.py
 
       - name: Publicar evidencia JUnit
         if: always()

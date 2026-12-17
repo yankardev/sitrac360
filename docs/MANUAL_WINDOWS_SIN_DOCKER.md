@@ -31,7 +31,7 @@ Si una credencial anterior es incorrecta, borra las variables de la sesion antes
 Remove-Item Env:MYSQL_USER,Env:MYSQL_PASSWORD,Env:SPRING_RABBITMQ_USERNAME,Env:SPRING_RABBITMQ_PASSWORD,Env:RABBITMQ_USER,Env:RABBITMQ_PASSWORD -ErrorAction SilentlyContinue
 ```
 
-El script compila solo los modulos pendientes, registra sus PID y espera salud HTTP UP de cada uno. Los logs y el registro de procesos estan en `.sitrac-local/`, excluida de Git.
+El script ejecuta clean package solo para los modulos pendientes, verifica que el JAR contenga Actuator, registra sus PID y espera salud HTTP UP de cada uno. Los logs y el registro de procesos estan en `.sitrac-local/`, excluida de Git.
 `-Perfil Base` inicia Eureka, Auth, Clientes, Pedidos y Gateway; `Operaciones` añade conductores, flota, programacion y viajes; `Completo` añade combustible y notificaciones.
 Si venias usando versiones anteriores, detén solo los procesos SITRAC previos antes del nuevo arranque. No cierres procesos desconocidos ni bases compartidas.
 
@@ -60,6 +60,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows\Stop-SITRA
 - `Access denied ... (using password: YES)`: comprueba usuario, clave y permisos MySQL.
 - `Unable to determine Dialect`: revisa antes el error JDBC; no cambies el dialecto a ciegas.
 - Puerto ocupado: detén unicamente el servicio SITRAC anterior o el conflicto autorizado.
+- HTTP 404 en /actuator/health: detén los procesos SITRAC anteriores, ejecuta nuevamente el arranque (sin -OmitirCompilacion) para reconstruir los JAR y verifica la salud.
 - Salud HTTP DOWN o fallo de arranque: consulta `.sitrac-local/<servicio>.log` y `<servicio>.err.log`.
 
 El arranque no equivale a una prueba funcional. Valida login, clientes, pedidos, conductores/flota, programacion, combustible, viajes, constancia y notificaciones con datos ficticios.
