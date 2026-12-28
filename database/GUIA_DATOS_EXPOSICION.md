@@ -1,145 +1,95 @@
-# SITRAC — Guía de datos y demostración
+# Un viaje de Pacasmayo a Trujillo
 
-Esta guía describe el flujo recomendado para demostrar SITRAC con el alcance final del proyecto.
+[Inicio](../README.md) · [Instalación](../docs/guia/INSTALACION.md) · [Arquitectura](../docs/guia/ARQUITECTURA.md) · [Probar con Postman](#probar-la-api-con-postman)
 
-## Inicio del entorno
+El pedido **PED-0004** requiere llevar **35 toneladas de cal a granel**. Vas a reservar un conductor y dos unidades, autorizar **75 galones** y cerrar el viaje tras recorrer **110 km**. Los valores pertenecen a esta demostración.
 
-Desde la raíz del repositorio:
+> [!NOTE]
+> El ejemplo usa conductores ficticios de una instalación nueva con datos de prueba. Tanto la web como Postman modifican el pedido. Elige una de las dos rutas por instalación. Si el pedido 4 ya está asignado o finalizado, [crea un entorno independiente](../docs/guia/INSTALACION.md#solucionar-problemas) para repetir la prueba sin perder tus datos.
 
-```bash
-docker compose down -v
-docker compose up -d --build
-```
+## Entrar al sistema
 
-Verificar:
+Abre [localhost:4200](http://localhost:4200) tras [iniciar Docker](../docs/guia/INSTALACION.md). Usa la cuenta de administración para recorrer todas las pantallas en una sesión. Para simular el trabajo de dos áreas, alterna entre Operaciones y Combustible.
 
-```bash
-docker compose ps
-```
+| Rol de demostración | Usuario | Clave de ejemplo | Pantallas de interés |
+| --- | --- | --- | --- |
+| Administración | `admin.sitrac` | `Admin123*` | Todas, incluida Seguridad |
+| Operaciones | `operador.sitrac` | `Operador123*` | Pedidos, conductores, flota, programación y viajes |
+| Combustible | `combustible.sitrac` | `Combustible123*` | Solicitudes y autorizaciones |
+| Supervisión | `supervisor.sitrac` | `Supervisor123*` | Operaciones y combustible |
 
-Accesos principales:
+Mantén desactivado el correo real. En esta práctica, `SIMULADA` es el resultado esperado de una notificación.
 
-- Frontend: http://localhost:4200
-- API Gateway: http://localhost:8080
-- Eureka: http://localhost:8761
-- RabbitMQ Management: http://localhost:15672
+## 1. Asignar el pedido
 
-RabbitMQ:
+En **Pedidos**, comprueba que `PED-0004` figure como `REGISTRADO`. En **Programación**, elige **Nueva programación** y completa la asignación.
 
-- Usuario: `sitrac`
-- Contraseña: `sitracmq`
+| Campo | Valor para esta prueba |
+| --- | --- |
+| Pedido | `PED-0004`, Pacasmayo a Trujillo, 35 t |
+| Conductor | Juan Carlos Ramírez Torres, conductor 1 de los datos de prueba |
+| Tracto | `T1A-201`, Volvo FH 540, 35 t |
+| Semirremolque | `S1A-301`, bombona de 35 t |
+| Fecha y hora | Elige un día futuro a las 08:00 |
 
-## Usuarios de demostración
+Pulsa **Crear programación** y anota su código. El pedido pasa a `PROGRAMADO` y el sistema reserva el conductor y las unidades. El conductor 2 ya tiene una programación activa, por eso no aparece entre los disponibles.
 
-| Rol | Usuario | Contraseña |
-|---|---|---|
-| ADMIN | `admin.sitrac` | `Admin123*` |
-| OPERADOR | `operador.sitrac` | `Operador123*` |
-| COMBUSTIBLE | `combustible.sitrac` | `Combustible123*` |
-| SUPERVISOR | `supervisor.sitrac` | `Supervisor123*` |
+![Lista de programaciones con el pedido 4 y sus recursos asignados](../docs/capturas/programacion.png)
 
-## Flujo recomendado para la exposición
+> **Hora de programación.** El [listado de Programación](../sitrac-frontend/src/app/pages/programacion/programacion.html) usa UTC. En las capturas, las 08:00 de Lima se muestran como 13:00 en esa tabla. El panel usa la hora local del navegador. Identifica la operación por su código.
 
-### 1. Operaciones
+## 2. Autorizar combustible
 
-Ingresar como `operador.sitrac`.
+En **Combustible**, busca la [solicitud pendiente](../docs/capturas/combustible.png) que coincide con el código de programación. Si todavía no aparece, espera unos segundos y actualiza la lista. RabbitMQ comunica la nueva asignación a este módulo.
 
-1. Mostrar clientes y pedidos.
-2. Seleccionar o crear un pedido en estado disponible.
-3. Ir a Programación.
-4. Seleccionar conductor, tracto y semirremolque.
-5. Confirmar la programación.
+1. Pulsa **Atender solicitud**.
+2. Selecciona **Base Pacasmayo - Tanque 01** y escribe `75` en el campo de galones.
+3. Pulsa **Confirmar y generar notificación**.
+4. Comprueba la solicitud confirmada y el aviso simulado al conductor en **Notificaciones**.
 
-Durante este paso explicar que `programacion-service` consulta de forma síncrona a pedido, conductor y flota mediante OpenFeign antes de guardar la asignación.
+![Autorización de 75 galones en la base de Pacasmayo](../docs/capturas/autorizacion.png)
 
-### 2. Evento de programación
+Los 75 galones son la **cantidad autorizada**. El consumo real del vehículo requeriría mediciones adicionales.
 
-Después de crear la programación:
+## 3. Registrar la salida
 
-```text
-programacion-service
-        ↓ PROGRAMACION_CREADA
-     RabbitMQ
-        ↓
-combustible-service
-```
+En **Viajes**, pulsa **Generar viaje**, selecciona la programación del pedido 4 y confirma. Localiza el viaje nuevo en estado `PROGRAMADO`. Pulsa **Iniciar**, elige el mismo día a las **08:20** e ingresa `125610` como kilometraje de salida. Pulsa **Confirmar salida**.
 
-`combustible-service` crea automáticamente una solicitud en estado `PENDIENTE`.
+![Viaje de Pacasmayo a Trujillo en curso y kilometraje de salida](../docs/capturas/viajes.png)
 
-### 3. Área de Combustible
+## 4. Cerrar el viaje y verificar el resultado
 
-Cerrar sesión e ingresar como:
+Pulsa **Finalizar**. Registra la llegada a las **12:30** del mismo día con `125720` km y pulsa **Finalizar viaje**. La diferencia entre las lecturas es de **110 km**.
 
-```text
-combustible.sitrac / Combustible123*
-```
+![Viaje finalizado con ambas lecturas del odómetro](../docs/capturas/cierre.png)
 
-1. Abrir Combustible.
-2. Localizar la solicitud pendiente.
-3. Pulsar **Atender**.
-4. Seleccionar el punto de abastecimiento.
-5. Ingresar la cantidad autorizada de galones.
-6. Confirmar.
+| Pantalla | Resultado esperado |
+| --- | --- |
+| Viajes y Pedidos | Ambos registros en `FINALIZADO` |
+| Programación | Asignación `FINALIZADA` |
+| Conductores y Flota | Conductor, tracto y semirremolque disponibles de nuevo |
+| Notificaciones | Notificación de cierre en estado `SIMULADA` con la constancia PDF como adjunto |
 
-La aplicación publica `ABASTECIMIENTO_CONFIRMADO` y `notification-service` genera la notificación al conductor.
+[Ver una constancia de ejemplo en PDF](../docs/guia/constancia-prueba-ficticia.pdf). Esta muestra corresponde al viaje ficticio 9001 que usa la prueba de Java.
 
-Si `SITRAC_MAIL_ENABLED=false`, el correo se observa en los logs del servicio de notificaciones.
+## Probar la API con Postman
 
-### 4. Viaje
+Usa una copia nueva de los datos de demostración. Este recorrido registra operaciones en la base local y deja el pedido indicado en estado `FINALIZADO` al terminar.
 
-Volver a ingresar como Operador.
+1. Importa [SITRAC_FINAL.postman_collection.json](../docs/postman/SITRAC_FINAL.postman_collection.json) en Postman.
+2. Selecciona **No Environment** para evitar que otras variables reemplacen las de la colección. Comprueba que `baseUrl` sea `http://localhost:8088` y `pedidoId` sea `4`.
+3. Ejecuta la colección completa en el **Collection Runner** con una iteración, en el orden indicado. La colección calcula una fecha futura, guarda los identificadores generados y vuelve a consultar la solicitud si RabbitMQ aún está procesando el evento.
+4. Comprueba los resultados. La respuesta `409` de **Rechazar conductor ya asignado** es intencional. La siguiente petición usa el conductor 1 y debe responder `201 Created`.
 
-1. Abrir Viajes.
-2. Crear o localizar el viaje asociado a la programación.
-3. Iniciar el viaje registrando fecha y kilometraje inicial.
-4. Mostrar el estado `EN_VIAJE`.
-5. Finalizar registrando fecha y kilometraje final.
+| Operación | Resultado que interesa |
+| --- | --- |
+| `POST /api/programaciones` con conductor 2 | `409` por programación activa |
+| `POST /api/programaciones` con conductor 1 | `201` y un nuevo `id` |
+| `GET /api/combustible/solicitudes` | Solicitud `PENDIENTE` con el mismo `programacionId` |
+| `PUT /api/combustible/solicitudes/{id}/confirmar` | Solicitud `CONFIRMADA` |
+| `POST /api/viajes` y dos llamadas `PUT /api/viajes/{id}` | `PROGRAMADO`, `EN_VIAJE` y `FINALIZADO` |
+| `GET /api/notificaciones` | Historial de avisos al conductor y al cliente |
 
-Al finalizar:
+Si una llamada falla después de crear la programación, consulta primero los registros existentes. Repetir la creación puede provocar otro conflicto de asignación.
 
-- pedido y programación actualizan su estado;
-- conductor, tracto y semirremolque son liberados;
-- `viaje-service` publica `VIAJE_FINALIZADO`;
-- `notification-service` genera una constancia PDF;
-- el cliente recibe el correo de cierre con la constancia adjunta, o se registra la evidencia en logs si el correo real está desactivado.
-
-## Evidencias técnicas recomendadas
-
-Durante la exposición mostrar brevemente:
-
-1. **Eureka Server:** servicios activos registrados.
-2. **RabbitMQ:** exchange `sitrac.events` y colas `sitrac.combustible` / `sitrac.notificaciones`.
-3. **Docker:** contenedores levantados con `docker compose ps`.
-4. **Código:** `programacion-service` para OpenFeign y publicación del evento.
-5. **Código:** `combustible-service` para consumo de `PROGRAMACION_CREADA`.
-6. **Código:** `notification-service` para correo al conductor y constancia al cliente.
-
-## Datos disponibles
-
-El dataset histórico conserva clientes, pedidos, conductores, flota, programaciones, viajes y registros de combustible útiles para la demostración. El archivo `sitrac_alcance_final.sql` se ejecuta después del dataset base para retirar roles y bases que ya no pertenecen al alcance y para agregar correo a los conductores.
-
-Los pedidos que permanezcan en estado `REGISTRADO` pueden utilizarse para crear una programación durante la sustentación.
-
-## Reglas principales para explicar
-
-- CAL_GRANEL → BOMBONA.
-- CEMENTO_BOLSA → PLATAFORMA.
-- MAQUINARIA / CARGA_ANCHA / ESPECIAL → CAMA_BAJA.
-- Una programación reserva conductor, tracto y semirremolque.
-- La programación genera una solicitud de abastecimiento pendiente.
-- Al finalizar el viaje se finalizan pedido y programación y se liberan los recursos.
-- El conductor recibe la información del abastecimiento sin ingresar a SITRAC.
-- El cliente recibe la constancia al finalizar el servicio sin ingresar a SITRAC.
-
-## Reinicio de datos
-
-Para volver al dataset inicial:
-
-```bash
-docker compose down -v
-docker compose up -d --build
-```
-
-## Nota sobre privacidad
-
-Los datos personales usados para conductores en el dataset son ficticios y tienen fines de demostración. Para una presentación con correo real, se debe modificar únicamente el email del conductor y del cliente que participen en la prueba.
+[Ver cómo se coordinan los servicios](../docs/guia/ARQUITECTURA.md) · [Volver al proyecto](../README.md)

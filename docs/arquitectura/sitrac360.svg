@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="662" viewBox="0 0 1200 662" role="img" aria-labelledby="title desc">
+<title id="title">SITRAC 360 · Arquitectura en Docker Compose</title>
+<desc id="desc">Angular consulta el API Gateway a través de Nginx. Eureka registra los servicios. El Gateway enruta a nueve servicios que almacenan datos en MySQL. RabbitMQ distribuye los eventos de programación, combustible y viajes.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" width="1200" height="662" rx="22" fill="#081b2b"/>
+<text x="36" y="49" fill="#6af0c4" font-size="25" font-weight="700" text-anchor="start" letter-spacing="2">SITRAC 360</text>
+<text x="1164" y="49" fill="#bbcede" font-size="25" font-weight="500" text-anchor="end" >Arquitectura en Docker Compose</text>
+<rect x="36" y="83" width="278" height="101" rx="15" fill="#102b40" stroke="#2d4b61" stroke-width="1.5"/>
+<text x="175" y="124" fill="#81c4ff" font-size="26" font-weight="700" text-anchor="middle" >Angular + Nginx</text>
+<text x="175" y="158" fill="#f5f8ff" font-size="19" font-weight="400" text-anchor="middle" >Web · 4200</text>
+<rect x="461" y="83" width="278" height="101" rx="15" fill="#103c3d" stroke="#388d7c" stroke-width="1.5"/>
+<text x="600" y="124" fill="#6af0c4" font-size="26" font-weight="700" text-anchor="middle" >API Gateway</text>
+<text x="600" y="158" fill="#f5f8ff" font-size="19" font-weight="400" text-anchor="middle" >8088 externo · 8080 interno</text>
+<rect x="886" y="83" width="278" height="101" rx="15" fill="#102b40" stroke="#2d4b61" stroke-width="1.5"/>
+<text x="1025" y="124" fill="#ffbf87" font-size="26" font-weight="700" text-anchor="middle" >Eureka</text>
+<text x="1025" y="158" fill="#f5f8ff" font-size="19" font-weight="400" text-anchor="middle" >Registro · 8761</text>
+<path d="M315 134 H450 m-10 -7 l10 7 -10 7" fill="none" stroke="#6af0c4" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="387" y="117" fill="#6af0c4" font-size="21" font-weight="600" text-anchor="middle" >/api/*</text>
+<path d="M741 134 H875 m-10 -7 l10 7 -10 7" fill="none" stroke="#ffbf87" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="812" y="117" fill="#ffbf87" font-size="19" font-weight="500" text-anchor="middle" >consulta</text>
+<path d="M600 184 V212 H212 Q208 212 208 218 V242 M600 212 H988 Q992 212 992 218 V242 M600 212 V242" fill="none" stroke="#6af0c4" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M201 234 l7 9 7 -9" fill="none" stroke="#6af0c4" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M593 234 l7 9 7 -9" fill="none" stroke="#6af0c4" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M985 234 l7 9 7 -9" fill="none" stroke="#6af0c4" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="36" y="256" width="344" height="223" rx="15" fill="#102b40" stroke="#2d4b61" stroke-width="1.5"/>
+<text x="58" y="299" fill="#81c4ff" font-size="24" font-weight="700" text-anchor="start" >Acceso y pedidos</text>
+<path d="M58 319 h300" fill="none" stroke="#2d4b61" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="63" cy="351" r="5" fill="#6af0c4"/>
+<text x="83" y="359" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Autenticación</text>
+<text x="355" y="359" fill="#bbcede" font-size="21" font-weight="400" text-anchor="end" >8081</text>
+<circle cx="63" cy="396" r="5" fill="#6af0c4"/>
+<text x="83" y="404" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Clientes</text>
+<text x="355" y="404" fill="#bbcede" font-size="21" font-weight="400" text-anchor="end" >8082</text>
+<circle cx="63" cy="441" r="5" fill="#6af0c4"/>
+<text x="83" y="449" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Pedidos</text>
+<text x="355" y="449" fill="#bbcede" font-size="21" font-weight="400" text-anchor="end" >8083</text>
+<rect x="428" y="256" width="344" height="223" rx="15" fill="#102b40" stroke="#2d4b61" stroke-width="1.5"/>
+<text x="450" y="299" fill="#81c4ff" font-size="24" font-weight="700" text-anchor="start" >Asignación de recursos</text>
+<path d="M450 319 h300" fill="none" stroke="#2d4b61" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="455" cy="351" r="5" fill="#6af0c4"/>
+<text x="475" y="359" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Conductores</text>
+<text x="747" y="359" fill="#bbcede" font-size="21" font-weight="400" text-anchor="end" >8084</text>
+<circle cx="455" cy="396" r="5" fill="#6af0c4"/>
+<text x="475" y="404" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Flota</text>
+<text x="747" y="404" fill="#bbcede" font-size="21" font-weight="400" text-anchor="end" >8085</text>
+<circle cx="455" cy="441" r="5" fill="#6af0c4"/>
+<text x="475" y="449" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Programación</text>
+<text x="747" y="449" fill="#bbcede" font-size="21" font-weight="400" text-anchor="end" >8086</text>
+<rect x="820" y="256" width="344" height="223" rx="15" fill="#102b40" stroke="#2d4b61" stroke-width="1.5"/>
+<text x="842" y="299" fill="#81c4ff" font-size="24" font-weight="700" text-anchor="start" >Ejecución del viaje</text>
+<path d="M842 319 h300" fill="none" stroke="#2d4b61" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="847" cy="351" r="5" fill="#6af0c4"/>
+<text x="867" y="359" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Viajes</text>
+<text x="1139" y="359" fill="#bbcede" font-size="21" font-weight="400" text-anchor="end" >8087</text>
+<circle cx="847" cy="396" r="5" fill="#6af0c4"/>
+<text x="867" y="404" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Combustible</text>
+<text x="1139" y="404" fill="#bbcede" font-size="21" font-weight="400" text-anchor="end" >8090</text>
+<circle cx="847" cy="441" r="5" fill="#6af0c4"/>
+<text x="867" y="449" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Notificaciones</text>
+<text x="1139" y="449" fill="#bbcede" font-size="21" font-weight="400" text-anchor="end" >8091</text>
+<rect x="36" y="511" width="545" height="118" rx="15" fill="#102f35" stroke="#26595c" stroke-width="1.5"/>
+<rect x="619" y="511" width="545" height="118" rx="15" fill="#282b37" stroke="#584539" stroke-width="1.5"/>
+<text x="64" y="558" fill="#6af0c4" font-size="26" font-weight="700" text-anchor="start" >MySQL 8.4</text>
+<text x="554" y="558" fill="#f5f8ff" font-size="21" font-weight="400" text-anchor="end" >3307 → 3306</text>
+<text x="64" y="597" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Un esquema por servicio de negocio</text>
+<text x="647" y="558" fill="#ffbf87" font-size="26" font-weight="700" text-anchor="start" >RabbitMQ</text>
+<text x="1136" y="558" fill="#f5f8ff" font-size="21" font-weight="400" text-anchor="end" >5672 · 15672</text>
+<text x="647" y="597" fill="#f5f8ff" font-size="23" font-weight="400" text-anchor="start" >Eventos en el exchange sitrac.events</text>
+</g>
+</svg>
