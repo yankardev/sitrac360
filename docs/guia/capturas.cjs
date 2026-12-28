@@ -76,15 +76,18 @@ async function recorrido(page) {
     (await api(solicitudes)).find(s => s.programacionId === prog.id && s.estado === 'PENDIENTE'));
   console.log('RabbitMQ · Solicitud de combustible ' + solicitud.id + ' pendiente');
   await foto('programacion', 'tbody tr');
-  await foto('combustible', 'tbody tr');
   await foto('dashboard', '.metric-card', 'dashboard');
+  await foto('combustible', 'tbody tr');
   await page.getByRole('button', { name: 'Atender solicitud' }).first().click();
   await page.locator('select[name=punto]').selectOption({ label: 'Base Pacasmayo - Tanque 01' });
   await page.locator('input[name=galones]').fill('75');
+  await page.locator('textarea[name=observacion]').fill('Antes de la salida');
+  await page.locator('textarea[name=observacion]').blur();
   await page.screenshot({ path: 'capturas/autorizacion.png', animations: 'disabled' });
-  const confirmada = await api(solicitudes + '/' + solicitud.id + '/confirmar', 'PUT', {
-    puntoAbastecimiento: 'Base Pacasmayo - Tanque 01', cantidadGalones: 75, observacion: 'Antes de la salida',
-  });
+  const respuesta = page.waitForResponse(r => r.request().method() === 'PUT'
+    && r.url().endsWith('/api' + solicitudes + '/' + solicitud.id + '/confirmar'));
+  await page.locator('button[type=submit]').click();
+  const confirmada = await (await respuesta).json();
   assert.equal(confirmada.estado, 'CONFIRMADA');
   assert.equal(Number(confirmada.cantidadGalones), 75);
   console.log('Abastecimiento confirmado · 75 galones');

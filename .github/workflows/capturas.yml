@@ -21,6 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Iniciar la aplicación con los datos de demostración
+        id: aplicacion
         run: |
           docker compose config -q
           docker compose up -d --build --wait --wait-timeout 420
@@ -30,10 +31,12 @@ jobs:
           cp docs/guia/capturas.cjs "$RUNNER_TEMP/capturas/"
           CHROME_BIN="$(command -v google-chrome)" node "$RUNNER_TEMP/capturas/capturas.cjs"
       - name: Validar la colección de Postman con otro pedido de la misma base
+        if: ${{ !cancelled() && steps.aplicacion.outcome == 'success' }}
         run: |
           npm install --prefix "$RUNNER_TEMP/newman" --ignore-scripts --no-audit --no-fund --no-save newman@6.2.1
           "$RUNNER_TEMP/newman/node_modules/.bin/newman" run docs/postman/SITRAC_FINAL.postman_collection.json \
-            --env-var pedidoId=10 --delay-request 450 --timeout-request 15000 --bail --color off
+            --env-var pedidoId=10 --env-var conductorId=4 --env-var tractoId=5 --env-var semirremolqueId=4 \
+            --delay-request 450 --timeout-request 15000 --bail --color off
       - name: Revisar los contenedores si falla el recorrido
         if: failure()
         run: |
