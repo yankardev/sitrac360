@@ -3,7 +3,7 @@ name: SITRAC360 · Recorrido y capturas
 on:
   push:
     branches: [docs/capturas-sitrac360]
-    paths: ['.github/workflows/capturas.yml', 'docs/guia/capturas.cjs']
+    paths: ['.github/workflows/capturas.yml', 'docs/guia/capturas.cjs', 'docs/postman/SITRAC_FINAL.postman_collection.json']
   workflow_dispatch:
 
 permissions:
@@ -29,11 +29,15 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/capturas" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           cp docs/guia/capturas.cjs "$RUNNER_TEMP/capturas/"
           CHROME_BIN="$(command -v google-chrome)" node "$RUNNER_TEMP/capturas/capturas.cjs"
+      - name: Validar la colección de Postman con otro pedido de la misma base
+        run: |
+          npm install --prefix "$RUNNER_TEMP/newman" --ignore-scripts --no-audit --no-fund --no-save newman@6.2.1
+          "$RUNNER_TEMP/newman/node_modules/.bin/newman" run docs/postman/SITRAC_FINAL.postman_collection.json \
+            --env-var pedidoId=10 --delay-request 450 --timeout-request 15000 --bail --color off
       - name: Revisar los contenedores si falla el recorrido
         if: failure()
         run: |
           docker compose ps -a
-          docker compose logs --no-color --tail=200 | grep -E ' ERROR |Caused by:|Exception:|Application run failed' | tail -60 || true
       - name: Guardar imágenes para revisión
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

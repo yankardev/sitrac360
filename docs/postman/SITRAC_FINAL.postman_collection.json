@@ -1,88 +1,660 @@
 {
   "info": {
-    "name": "SITRAC - Flujo Final",
-    "description": "Colección alineada con el alcance final: programación, validaciones, combustible, viaje y notificaciones.",
+    "name": "SITRAC 360 · De la programación al cierre",
+    "description": "Demostración local en Docker. Escribe sobre la base de ejemplo. Usa un entorno nuevo, con el correo desactivado, y ejecuta la colección una vez en orden. Consulta database/GUIA_DATOS_EXPOSICION.md para ver el recorrido.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8088" },
-    { "key": "pedidoId", "value": "4" },
-    { "key": "conductorId", "value": "4" },
-    { "key": "tractoId", "value": "5" },
-    { "key": "semirremolqueId", "value": "4" },
-    { "key": "programacionId", "value": "1" },
-    { "key": "solicitudId", "value": "1" },
-    { "key": "viajeId", "value": "1" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8088"
+    },
+    {
+      "key": "pedidoId",
+      "value": "4"
+    },
+    {
+      "key": "conductorId",
+      "value": "1"
+    },
+    {
+      "key": "tractoId",
+      "value": "1"
+    },
+    {
+      "key": "semirremolqueId",
+      "value": "1"
+    },
+    {
+      "key": "programacionId",
+      "value": ""
+    },
+    {
+      "key": "solicitudId",
+      "value": ""
+    },
+    {
+      "key": "viajeId",
+      "value": ""
+    },
+    {
+      "key": "diaDemo",
+      "value": ""
+    }
   ],
   "item": [
     {
-      "name": "01 - Autenticación",
+      "name": "01 · Acceso y datos de ejemplo",
       "item": [
         {
           "name": "Login operador",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"username\": \"operador.sitrac\",\n  \"password\": \"Operador123*\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"operador.sitrac\",\n  \"password\": \"Operador123*\"\n}"
+            },
             "url": "{{baseUrl}}/api/auth/login"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Rol de operaciones\", function () { pm.expect(pm.response.json().rol).to.eql(\"OPERADOR\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clientes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar pedidos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pedidos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar conductores",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/conductores"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar tractos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tractos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar semirremolques",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/semirremolques"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprobar pedido disponible",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"REGISTRADO\", function () { pm.expect(pm.response.json().estado).to.eql(\"REGISTRADO\"); });",
+                  "if (pm.response.json().estado !== 'REGISTRADO') pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "02 - Datos operativos",
+      "name": "02 · Programación",
       "item": [
-        { "name": "Listar clientes", "request": { "method": "GET", "url": "{{baseUrl}}/api/clientes" } },
-        { "name": "Listar pedidos", "request": { "method": "GET", "url": "{{baseUrl}}/api/pedidos" } },
-        { "name": "Listar conductores", "request": { "method": "GET", "url": "{{baseUrl}}/api/conductores" } },
-        { "name": "Listar tractos", "request": { "method": "GET", "url": "{{baseUrl}}/api/tractos" } },
-        { "name": "Listar semirremolques", "request": { "method": "GET", "url": "{{baseUrl}}/api/semirremolques" } }
-      ]
-    },
-    {
-      "name": "03 - Programación",
-      "item": [
+        {
+          "name": "Rechazar conductor ya asignado",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/programaciones",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"conductorId\": 2,\n  \"tractoId\": {{tractoId}},\n  \"semirremolqueId\": {{semirremolqueId}},\n  \"fechaProgramada\": \"{{diaDemo}}T08:00:00\",\n  \"observacion\": \"Demostración con cal a granel\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "['programacionId', 'solicitudId', 'viajeId'].forEach(k => pm.collectionVariables.set(k, ''));",
+                  "pm.collectionVariables.set('diaDemo', new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Conflicto de conductor\", function () { pm.expect(pm.response.json().error).to.include('conductor ya tiene una programación activa'); });"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Crear programación",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/programaciones",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"conductorId\": {{conductorId}},\n  \"tractoId\": {{tractoId}},\n  \"semirremolqueId\": {{semirremolqueId}},\n  \"fechaProgramada\": \"2026-10-26T08:00:00\",\n  \"observacion\": \"Programación de demostración SITRAC\"\n}"
+              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"conductorId\": {{conductorId}},\n  \"tractoId\": {{tractoId}},\n  \"semirremolqueId\": {{semirremolqueId}},\n  \"fechaProgramada\": \"{{diaDemo}}T08:00:00\",\n  \"observacion\": \"Demostración con cal a granel\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "['programacionId', 'solicitudId', 'viajeId'].forEach(k => pm.collectionVariables.set(k, ''));",
+                  "pm.collectionVariables.set('diaDemo', new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10));"
+                ]
+              }
             },
-            "url": "{{baseUrl}}/api/programaciones"
-          }
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"PROGRAMADA\", function () { pm.expect(pm.response.json().estado).to.eql(\"PROGRAMADA\"); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"programacionId\", String(pm.response.json().id));",
+                  "if (pm.response.code !== 201) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ]
         },
-        { "name": "Listar programaciones", "request": { "method": "GET", "url": "{{baseUrl}}/api/programaciones" } },
-        { "name": "Consultar programación", "request": { "method": "GET", "url": "{{baseUrl}}/api/programaciones/{{programacionId}}" } }
+        {
+          "name": "Listar programaciones",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/programaciones"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar programación",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/programaciones/{{programacionId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"PROGRAMADA\", function () { pm.expect(pm.response.json().estado).to.eql(\"PROGRAMADA\"); });"
+                ]
+              }
+            }
+          ]
+        }
       ]
     },
     {
-      "name": "04 - Combustible asíncrono",
+      "name": "03 · Combustible",
       "item": [
-        { "name": "Listar solicitudes", "request": { "method": "GET", "url": "{{baseUrl}}/api/combustible/solicitudes" } },
+        {
+          "name": "Buscar la solicitud de la nueva programación",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/combustible/solicitudes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const programacion = Number(pm.collectionVariables.get('programacionId'));",
+                  "const pendiente = pm.response.json().find(s => s.programacionId === programacion && s.estado === 'PENDIENTE');",
+                  "const intento = Number(pm.variables.get('intentoSolicitud') || 0);",
+                  "if (pendiente) {",
+                  "  pm.collectionVariables.set('solicitudId', String(pendiente.id));",
+                  "  pm.variables.set('intentoSolicitud', '0');",
+                  "  pm.test('Solicitud vinculada a la programación', () => pm.expect(pendiente.id).to.be.above(0));",
+                  "} else if (programacion && intento < 12) {",
+                  "  pm.variables.set('intentoSolicitud', String(intento + 1));",
+                  "  pm.execution.setNextRequest(pm.info.requestName);",
+                  "  setTimeout(() => {}, 1000);",
+                  "} else {",
+                  "  pm.test('Falta la solicitud. Comprueba RabbitMQ y vuelve a consultar.', () => pm.expect(pendiente).to.exist);",
+                  "  pm.execution.setNextRequest(null);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Confirmar abastecimiento",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/combustible/solicitudes/{{solicitudId}}/confirmar",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"puntoAbastecimiento\": \"Base Trujillo - Tanque 01\",\n  \"cantidadGalones\": 35,\n  \"observacion\": \"Abastecimiento autorizado para el servicio\"\n}"
-            },
-            "url": "{{baseUrl}}/api/combustible/solicitudes/{{solicitudId}}/confirmar"
-          }
+              "raw": "{\n  \"puntoAbastecimiento\": \"Base Pacasmayo - Tanque 01\",\n  \"cantidadGalones\": 75,\n  \"observacion\": \"Antes de la salida\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"CONFIRMADA\", function () { pm.expect(pm.response.json().estado).to.eql(\"CONFIRMADA\"); });"
+                ]
+              }
+            }
+          ]
         },
-        { "name": "Historial de combustible", "request": { "method": "GET", "url": "{{baseUrl}}/api/combustible/abastecimientos" } }
+        {
+          "name": "Historial de combustible",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/combustible/abastecimientos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
       ]
     },
     {
-      "name": "05 - Viajes",
+      "name": "04 · Viaje",
       "item": [
-        { "name": "Listar viajes", "request": { "method": "GET", "url": "{{baseUrl}}/api/viajes" } },
-        { "name": "Consultar viaje", "request": { "method": "GET", "url": "{{baseUrl}}/api/viajes/{{viajeId}}" } }
+        {
+          "name": "Listar viajes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viajes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generar viaje",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/viajes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"programacionId\": {{programacionId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"PROGRAMADO\", function () { pm.expect(pm.response.json().estado).to.eql(\"PROGRAMADO\"); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"viajeId\", String(pm.response.json().id));",
+                  "if (pm.response.code !== 201) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar salida",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/viajes/{{viajeId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"programacionId\": {{programacionId}},\n  \"estado\": \"EN_VIAJE\",\n  \"fechaInicio\": \"{{diaDemo}}T08:20:00\",\n  \"kilometrajeInicial\": 125610\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"EN_VIAJE\", function () { pm.expect(pm.response.json().estado).to.eql(\"EN_VIAJE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Finalizar viaje",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/viajes/{{viajeId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"programacionId\": {{programacionId}},\n  \"estado\": \"FINALIZADO\",\n  \"fechaInicio\": \"{{diaDemo}}T08:20:00\",\n  \"kilometrajeInicial\": 125610,\n  \"fechaFin\": \"{{diaDemo}}T12:30:00\",\n  \"kilometrajeFinal\": 125720\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"FINALIZADO\", function () { pm.expect(pm.response.json().estado).to.eql(\"FINALIZADO\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar viaje",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/viajes/{{viajeId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"FINALIZADO\", function () { pm.expect(pm.response.json().estado).to.eql(\"FINALIZADO\"); });"
+                ]
+              }
+            }
+          ]
+        }
       ]
+    },
+    {
+      "name": "05 · Cierre y disponibilidad",
+      "item": [
+        {
+          "name": "Verificar cierre del pedido",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"FINALIZADO\", function () { pm.expect(pm.response.json().estado).to.eql(\"FINALIZADO\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar cierre de la programación",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/programaciones/{{programacionId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"FINALIZADA\", function () { pm.expect(pm.response.json().estado).to.eql(\"FINALIZADA\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar disponibilidad del conductor",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/conductores/{{conductorId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Conductor disponible\", function () { pm.expect(pm.response.json().disponible).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar tracto libre",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tractos/{{tractoId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"DISPONIBLE\", function () { pm.expect(pm.response.json().estado).to.eql(\"DISPONIBLE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar semirremolque libre",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/semirremolques/{{semirremolqueId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"DISPONIBLE\", function () { pm.expect(pm.response.json().estado).to.eql(\"DISPONIBLE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar registro de notificaciones",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/notificaciones"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!/^http:\\/\\/(localhost|127\\.0\\.0\\.1):(8088|8080)$/.test(pm.variables.get('baseUrl'))) {",
+          "  throw new Error('Esta demostración escribe datos. Usa el Gateway local en 8088 o 8080.');",
+          "}"
+        ]
+      }
     }
   ]
 }

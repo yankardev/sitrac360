@@ -5,11 +5,11 @@ const fs = require('node:fs');
 const { setTimeout: esperar } = require('node:timers/promises');
 const { chromium } = require('playwright-core');
 
-const base = 'http://127.0.0.1:4200';
+const base = 'http://localhost:4200';
 const solicitudes = '/combustible/solicitudes';
 
 async function api(ruta, metodo = 'GET', datos, esperado = 200) {
-  const r = await fetch(base + '/api' + ruta, {
+  const r = await fetch('http://127.0.0.1:4200/api' + ruta, {
     method: metodo,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(datos),
@@ -56,7 +56,7 @@ async function recorrido(page) {
   await page.locator('#usuario').fill('admin.sitrac');
   await page.locator('#password').fill('Admin123*');
   await page.locator('button[type=submit]').click();
-  await page.waitForURL('**/dashboard');
+  await page.waitForURL('**/dashboard', {timeout: 45000});
   console.log('Inicio de sesión desde Angular a través de Nginx y el Gateway');
   await foto('dashboard', '.metric-card', 'panel');
   await foto('programacion', 'tbody tr', 'asignaciones');
@@ -78,12 +78,20 @@ async function recorrido(page) {
   await foto('programacion', 'tbody tr');
   await foto('combustible', 'tbody tr');
   await foto('dashboard', '.metric-card', 'dashboard');
+  await page.getByRole('button', { name: 'Atender solicitud' }).first().click();
+  await page.locator('select[name=punto]').selectOption({ label: 'Base Pacasmayo - Tanque 01' });
+  await page.locator('input[name=galones]').fill('75');
+  await page.screenshot({ path: 'capturas/autorizacion.png', animations: 'disabled' });
   const confirmada = await api(solicitudes + '/' + solicitud.id + '/confirmar', 'PUT', {
-    puntoAbastecimiento: 'Grifo de demostración', cantidadGalones: 75, observacion: 'Antes de la salida',
+    puntoAbastecimiento: 'Base Pacasmayo - Tanque 01', cantidadGalones: 75, observacion: 'Antes de la salida',
   });
   assert.equal(confirmada.estado, 'CONFIRMADA');
   assert.equal(Number(confirmada.cantidadGalones), 75);
   console.log('Abastecimiento confirmado · 75 galones');
+  const aviso = await hasta(async () => (await api('/notificaciones')).find(n =>
+    n.tipoEvento === 'ABASTECIMIENTO_CONFIRMADO' && n.referencia === 'SOL-' + solicitud.id + ' / PROG-' + prog.id));
+  assert.equal(aviso.estado, 'SIMULADA');
+  console.log('Notificación al conductor registrada en modo simulado');
   await foto('combustible', 'tbody tr', 'confirmacion');
 
   const programacionId = prog.id;
@@ -105,6 +113,11 @@ async function recorrido(page) {
   }
   console.log('Cierre verificado · Pedido y programación finalizados, conductor, tracto y semirremolque disponibles');
   await foto('viajes', 'tbody tr', 'cierre');
+  const avisoCierre = await hasta(async () => (await api('/notificaciones')).find(n =>
+    n.tipoEvento === 'VIAJE_FINALIZADO' && n.referencia === 'VIA-' + viaje.id + ' / PED-4'));
+  assert.equal(avisoCierre.estado, 'SIMULADA');
+  assert.equal(avisoCierre.tieneAdjunto, true);
+  console.log('Notificación al cliente registrada en modo simulado con constancia adjunta');
 }
 
 async function main() {
